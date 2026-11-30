@@ -14,7 +14,7 @@
   "postgresql": "19.0-system-trixie@sha256:1af62b4632729943943c9cbb1735ad9616b590c34e31c7cbf40a93078f2c2abd",
   "secrets-store-csi-driver": "1.6.2",
   "openbao": "0.30.8",
-  "argocd": "10.20.0@sha256:c3af2fe30ca6ed4a27d0c590e91e04f99b8bb4237527cc80f0b721f70ee3263a",
+  "argocd": "10.20.1@sha256:ab7f212e944229004fa9239237b0e9a6c85fccacf2682ca3869b9b0fab1663d5",
   "victoria-metrics": "0.52.0@sha256:fc3bbb40d9e145203f45350103d90d2a776551dc8d37174c1060a4fceab901a2",
   "opencost": "2.5.35@sha256:8e5c35ad452e39a47b181c9ec4bf8b2e09f0396e4daea78238678bd8853cb070"
 }
