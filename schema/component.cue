@@ -182,11 +182,26 @@ Net: {
 	// Exact references, pinned by digest; the policy tenant-images-by-digest allows these and no others.
 	tenantImages: [...=~"@sha256:[0-9a-f]{64}$"]
 
+	// The container images of the chart and the plain objects, pinned by digest: the entries
+	// `<component>:<image>` of registry/latest.json, filled in by clusters/defaults.cue. The render
+	// sets every container image `name[:tag]` to `name:<version>@<digest>` (variant render; a
+	// helmrelease component sets its values itself) and fails if the chart asks for another
+	// version, or if any container image is left without a digest.
+	images: [...#Image]
+
 	// Kubernetes API groups/versions (`group/version`) the chart may test with Capabilities.
 	apiVersions: [...string]
 }
 
 #Components: [string]~(ID,_): #Component & {name: *ID | string}
+
+// A container image of a component, pinned by digest.
+#Image: {
+	// Registry and repository, no tag: `quay.io/jetstack/cert-manager-controller`.
+	name!:    =~"^[a-z0-9.-]+\\.[a-z]+(:[0-9]+)?/[a-z0-9._/-]+$"
+	version!: string
+	digest!:  =~"^sha256:[0-9a-f]{64}$"
+}
 
 // Version of a component: a chart or release version and, for OCI charts, the digest.
 #Ref: {

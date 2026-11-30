@@ -25,11 +25,17 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 			name:        "gateway-helm"
 			releaseName: "eg"
 		}
+		images: _ // in lexical scope below
 		values: {
 			config: envoyGateway: {
 				gateway: controllerName: "gateway.envoyproxy.io/gatewayclass-controller"
 				provider: type:          "Kubernetes"
 				logging: level: default: "info"
+				// The proxies' shutdown manager runs the controller's image; it is set in the config,
+				// not in a container, so the render cannot pin it: the values do.
+				for i in images if i.name == "docker.io/envoyproxy/gateway" {
+					provider: kubernetes: shutdownManager: image: "\(i.name):\(i.version)@\(i.digest)"
+				}
 			}
 			// No pod topology webhook.
 			topologyInjector: enabled: false

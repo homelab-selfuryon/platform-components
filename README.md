@@ -95,6 +95,13 @@ One signed artifact per cluster, a directory per set: `<set>/components/<name>/{
 Versions come from `registry/latest.json` through `clusters/alpha-01/pins.json`. OCI charts are
 pinned by digest as well (`1.2.3@sha256:...`): Helm verifies the content.
 
+Every container image is pinned by digest too. A component's images are the entries
+`<component>:<image>` (`kyverno:background-controller`): the render sets each container image to
+`name:<version>@<digest>` and fails if one is left without a digest, or if the chart asks for a
+newer version than the pin (a chart bump needs its images bumped). Renovate bumps a chart and its
+images in one PR (a `groupName` per component), and promote moves them together: naming or holding a
+component covers its images.
+
 ## Adding a cluster
 
 1. `clusters/<c>/cluster.cue` (`defaults.#Platform & {config: {...}, #run: [...]}`: `#run` names the

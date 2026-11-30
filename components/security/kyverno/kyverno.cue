@@ -40,10 +40,28 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 				"""
 		}]
 
+		// helm-controller installs the chart, and Helm does not run post-renderers over hooks: the
+		// images (`images`, from registry/latest.json) are pinned by digest in the values instead.
+		images: _ // in lexical scope below
 		values: {
 			crds: install: true
 			// Checking images calls registries and the Sigstore infrastructure; nothing else.
 			features: policyExceptions: enabled: false
+
+			// An image missing here keeps the chart's tag, and the render fails on it (no digest).
+			for i in images {
+				let _t = "\(i.version)@\(i.digest)"
+				if i.name == "reg.kyverno.io/kyverno/kyverno" {admissionController: container: image: tag: _t}
+				if i.name == "reg.kyverno.io/kyverno/kyvernopre" {admissionController: initContainer: image: tag: _t}
+				if i.name == "reg.kyverno.io/kyverno/background-controller" {backgroundController: image: tag: _t}
+				if i.name == "reg.kyverno.io/kyverno/cleanup-controller" {cleanupController: image: tag: _t}
+				if i.name == "reg.kyverno.io/kyverno/reports-controller" {reportsController: image: tag: _t}
+				if i.name == "reg.kyverno.io/kyverno/kyverno-cli" {
+					crds: migration: image: tag:            _t
+					upgrade: legacyPolicyCheck: image: tag: _t
+				}
+				if i.name == "ghcr.io/kyverno/readiness-checker" {webhooksCleanup: image: tag: _t}
+			}
 		}
 
 		network: {

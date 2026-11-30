@@ -20,6 +20,11 @@ Considered: the `named` components if any, else every component the target resol
              18.7-standard-trixie, 1.2.3-rc.1 -> 1.2.3)
   unparsed   a version is not <n>[.<n>...][-suffix] (v allowed)   named
 
+Images move with their component: an entry `<component>:<image>` belongs to `<component>`
+(the chart entry of that name, if there is one, and every other image of it). Naming a component
+names its images, a hold on it holds them, and if one member of the group is skipped, the others
+are skipped too, so a chart never runs with images of another version.
+
 The same version with another digest moves (the tag was rebuilt). A hold whose `until` has passed
 no longer applies. Major means the first number only: 0.29 -> 0.30 moves like a minor
 (charts at 0.x bump the minor on every release). A named component the target does not pin yet is
@@ -92,6 +97,11 @@ def gate(name: str, old: str, new: str, *, named: bool, allow_major: bool) -> st
     return None
 
 
+def group(name: str) -> str:
+    """The component an entry belongs to: `kyverno:kyvernopre` -> `kyverno`, `kyverno` -> itself."""
+    return name.split(":", 1)[0]
+
+
 def plan(inp: dict, today: str) -> Plan:
     offered: dict[str, str] = inp["offered"]
     pins: dict[str, str] = inp["pins"]
@@ -102,12 +112,17 @@ def plan(inp: dict, today: str) -> Plan:
     holds: dict = inp.get("holds") or {}
     cluster_holds: dict = inp.get("clusterHolds") or {}
 
-    unknown = [n for n in named + excluded if n not in offered and n not in pins]
+    known = set(offered) | set(pins)
+    groups = {group(n) for n in known}
+    unknown = [n for n in named + excluded if n not in known and n not in groups]
     if unknown:
         raise SystemExit(f"unknown components: {', '.join(unknown)}")
-    missing = [n for n in named if n not in offered]
+    missing = [n for n in named if n not in offered and not any(group(o) == n for o in offered)]
     if missing:
         raise SystemExit(f"{inp['source']} does not offer: {', '.join(missing)}")
+    # A named or excluded component brings its images.
+    named = [n for n in sorted(known) if n in named or group(n) in named]
+    excluded = [n for n in sorted(known) if n in excluded or group(n) in excluded]
     if allow_major and not named:
         raise SystemExit("allow_major needs the components named (-t components=a,b)")
 
@@ -120,16 +135,25 @@ def plan(inp: dict, today: str) -> Plan:
         if old == new:
             continue
         reason = None
-        if _active(cluster_holds.get(name), today) and not ignore_holds:
-            reason = f"held on {inp['target']}: {_hold_text(cluster_holds[name])}"
-        elif _active(holds.get(name), today) and not ignore_holds:
-            reason = f"held: {_hold_text(holds[name])}"
+        ch = cluster_holds.get(name) or cluster_holds.get(group(name))
+        h = holds.get(name) or holds.get(group(name))
+        if _active(ch, today) and not ignore_holds:
+            reason = f"held on {inp['target']}: {_hold_text(ch)}"
+        elif _active(h, today) and not ignore_holds:
+            reason = f"held: {_hold_text(h)}"
         elif old is not None:
             reason = gate(name, old, new, named=name in named, allow_major=allow_major)
         if reason:
             skipped[name] = (old, new, reason)
         else:
             moves[name] = (old, new)
+
+    # A group moves as a whole or not at all.
+    for name in list(moves):
+        blocker = next((s for s in skipped if group(s) == group(name)), None)
+        if blocker:
+            old, new = moves.pop(name)
+            skipped[name] = (old, new, f"moves with `{blocker}`, which is skipped")
 
     out = {n: moves[n][1] if n in moves else v for n, v in pins.items()}
     out.update({n: m[1] for n, m in moves.items() if n not in pins})

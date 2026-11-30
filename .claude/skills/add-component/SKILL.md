@@ -96,7 +96,26 @@ Add to `registry/latest.json` (Renovate keeps it current), field order matters f
 
 `digest` for OCI charts: `oras resolve ghcr.io/org/charts/x:1.2.3` (Helm then verifies the content).
 Datasources: `helm` (+ `"registry": "<repo url>"`), `docker`, `github-tags`, `github-releases`.
-Then `cue cmd promote -t to=<cluster> -t components=x` writes it into `clusters/<cluster>/pins.json`.
+Every container image the component runs needs an entry too, named `x:<image>`, pinned by digest
+(`crane digest <image>:<tag>`), at the version the chart asks for:
+
+```json
+{
+  "name": "x:controller",
+  "datasource": "docker",
+  "package": "quay.io/org/x-controller",
+  "version": "v1.2.3",
+  "digest": "sha256:..."
+}
+```
+
+The render sets them in every container (variant `helmrelease`: set them in the values from
+`images`, see kyverno.cue; the same for images in flags or config, see certmanager.cue) and fails
+on any container image without a digest. Group the chart and its images in `.github/renovate.json`
+(`groupName: "x"`).
+
+Then `cue cmd promote -t to=<cluster> -t components=x` writes it, with its images, into
+`clusters/<cluster>/pins.json`.
 
 ## 3. Wire it into the cluster
 

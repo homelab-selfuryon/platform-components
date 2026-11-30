@@ -13,10 +13,11 @@
   ],
   "packageRules": [
     {
-      "description": "The Gateway API/Envoy Gateway CRDs and the controller are released together: bump them in one PR.",
+      "description": "The Gateway API/Envoy Gateway CRDs, the controller chart and its image are released together: bump them in one PR.",
       "matchPackageNames": [
         "docker.io/envoyproxy/gateway-crds-helm",
-        "docker.io/envoyproxy/gateway-helm"
+        "docker.io/envoyproxy/gateway-helm",
+        "docker.io/envoyproxy/gateway"
       ],
       "groupName": "envoy-gateway"
     },
@@ -27,6 +28,104 @@
         "ghcr.io/cloudnative-pg/cloudnative-pg"
       ],
       "groupName": "cloudnative-pg"
+    },
+    {
+      "description": "flux-operator: the chart (if any) and its images (`flux-operator:<image>` in latest.json) move together; the render fails if the chart asks for another image version.",
+      "matchPackageNames": [
+        "ghcr.io/controlplaneio-fluxcd/charts/flux-operator",
+        "ghcr.io/controlplaneio-fluxcd/flux-operator"
+      ],
+      "groupName": "flux-operator"
+    },
+    {
+      "description": "kyverno: the chart (if any) and its images (`kyverno:<image>` in latest.json) move together; the render fails if the chart asks for another image version.",
+      "matchPackageNames": [
+        "ghcr.io/kyverno/charts/kyverno",
+        "reg.kyverno.io/kyverno/kyverno",
+        "reg.kyverno.io/kyverno/kyvernopre",
+        "reg.kyverno.io/kyverno/background-controller",
+        "reg.kyverno.io/kyverno/cleanup-controller",
+        "reg.kyverno.io/kyverno/reports-controller",
+        "reg.kyverno.io/kyverno/kyverno-cli",
+        "ghcr.io/kyverno/readiness-checker"
+      ],
+      "groupName": "kyverno"
+    },
+    {
+      "description": "cert-manager: the chart (if any) and its images (`cert-manager:<image>` in latest.json) move together; the render fails if the chart asks for another image version.",
+      "matchPackageNames": [
+        "quay.io/jetstack/charts/cert-manager",
+        "quay.io/jetstack/cert-manager-controller",
+        "quay.io/jetstack/cert-manager-cainjector",
+        "quay.io/jetstack/cert-manager-webhook",
+        "quay.io/jetstack/cert-manager-acmesolver"
+      ],
+      "groupName": "cert-manager"
+    },
+    {
+      "description": "local-path-provisioner: the chart (if any) and its images (`local-path-provisioner:<image>` in latest.json) move together; the render fails if the chart asks for another image version.",
+      "matchPackageNames": [
+        "rancher/local-path-provisioner",
+        "docker.io/rancher/local-path-provisioner"
+      ],
+      "groupName": "local-path-provisioner"
+    },
+    {
+      "description": "metrics-server: the chart (if any) and its images (`metrics-server:<image>` in latest.json) move together; the render fails if the chart asks for another image version.",
+      "matchPackageNames": [
+        "metrics-server",
+        "registry.k8s.io/metrics-server/metrics-server"
+      ],
+      "groupName": "metrics-server"
+    },
+    {
+      "description": "victoria-metrics: the chart (if any) and its images (`victoria-metrics:<image>` in latest.json) move together; the render fails if the chart asks for another image version.",
+      "matchPackageNames": [
+        "ghcr.io/victoriametrics/helm-charts/victoria-metrics-single",
+        "docker.io/victoriametrics/victoria-metrics"
+      ],
+      "groupName": "victoria-metrics"
+    },
+    {
+      "description": "external-dns: the chart (if any) and its images (`external-dns:<image>` in latest.json) move together; the render fails if the chart asks for another image version.",
+      "matchPackageNames": [
+        "external-dns",
+        "registry.k8s.io/external-dns/external-dns"
+      ],
+      "groupName": "external-dns"
+    },
+    {
+      "description": "secrets-store-csi-driver: the chart (if any) and its images (`secrets-store-csi-driver:<image>` in latest.json) move together; the render fails if the chart asks for another image version.",
+      "matchPackageNames": [
+        "secrets-store-csi-driver",
+        "registry.k8s.io/csi-secrets-store/driver",
+        "registry.k8s.io/sig-storage/csi-node-driver-registrar",
+        "registry.k8s.io/sig-storage/livenessprobe"
+      ],
+      "groupName": "secrets-store-csi-driver"
+    },
+    {
+      "description": "openbao: the chart (if any) and its images (`openbao:<image>` in latest.json) move together; the render fails if the chart asks for another image version.",
+      "matchPackageNames": [
+        "openbao",
+        "quay.io/openbao/openbao",
+        "quay.io/openbao/openbao-csi-provider"
+      ],
+      "groupName": "openbao"
+    },
+    {
+      "description": "argocd: the chart (if any) and its images (`argocd:<image>` in latest.json) move together; the render fails if the chart asks for another image version.",
+      "matchPackageNames": [
+        "ghcr.io/argoproj/argo-helm/argo-cd",
+        "quay.io/argoproj/argocd",
+        "ecr-public.aws.com/docker/library/redis"
+      ],
+      "groupName": "argocd"
+    },
+    {
+      "description": "cluster-issuers: the chart (if any) and its images (`cluster-issuers:<image>` in latest.json) move together; the render fails if the chart asks for another image version.",
+      "matchPackageNames": ["registry.k8s.io/pause"],
+      "groupName": "cluster-issuers"
     }
   ]
 }

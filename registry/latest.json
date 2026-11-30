@@ -15,6 +15,13 @@
       "digest": "sha256:bfa2e5544943ae2430874f6cb3a25609c83e950207d34987b81b867a31503ca3"
     },
     {
+      "name": "flux-operator:flux-operator",
+      "datasource": "docker",
+      "package": "ghcr.io/controlplaneio-fluxcd/flux-operator",
+      "version": "v0.64.0",
+      "digest": "sha256:7f60122c5f07c51972ba86635783c5bcc6d450dea5d6f8291362efb1d81463e8"
+    },
+    {
       "name": "flux",
       "datasource": "github-releases",
       "package": "fluxcd/flux2",
@@ -26,6 +33,55 @@
       "package": "ghcr.io/kyverno/charts/kyverno",
       "version": "3.10.0",
       "digest": "sha256:290ff54d4b7d015ce2ffe5be84b60e2db5a59d8c5dcea772a8f6e32475c2eba2"
+    },
+    {
+      "name": "kyverno:kyverno",
+      "datasource": "docker",
+      "package": "reg.kyverno.io/kyverno/kyverno",
+      "version": "v1.20.0",
+      "digest": "sha256:9de49c5416ea536f00a205527197ac048abdf32c5a75d633cd9afff8928f359d"
+    },
+    {
+      "name": "kyverno:kyvernopre",
+      "datasource": "docker",
+      "package": "reg.kyverno.io/kyverno/kyvernopre",
+      "version": "v1.20.0",
+      "digest": "sha256:339067e083430e0c97007541bef9cfdbac89bee13f7228772c77ae8aead14b8b"
+    },
+    {
+      "name": "kyverno:background-controller",
+      "datasource": "docker",
+      "package": "reg.kyverno.io/kyverno/background-controller",
+      "version": "v1.20.0",
+      "digest": "sha256:c72df38320a48fc9de10f9d23d087a117853bb08207b7f60f6d1e8457fb3ddb7"
+    },
+    {
+      "name": "kyverno:cleanup-controller",
+      "datasource": "docker",
+      "package": "reg.kyverno.io/kyverno/cleanup-controller",
+      "version": "v1.20.0",
+      "digest": "sha256:0f9ce0c203561c52499e871a987ff987371f57385fcafe7af1a01dfd6db1feee"
+    },
+    {
+      "name": "kyverno:reports-controller",
+      "datasource": "docker",
+      "package": "reg.kyverno.io/kyverno/reports-controller",
+      "version": "v1.20.0",
+      "digest": "sha256:f54e3cc106fadb1a615d0ec11c42f741f51d3580a5f70dfbe7bd7ec58864ef03"
+    },
+    {
+      "name": "kyverno:kyverno-cli",
+      "datasource": "docker",
+      "package": "reg.kyverno.io/kyverno/kyverno-cli",
+      "version": "v1.20.0",
+      "digest": "sha256:bd2b8b7c9d550ecf04e0bacaf351adce2f82ce67fd3f291075edcee7f8ab4ab4"
+    },
+    {
+      "name": "kyverno:readiness-checker",
+      "datasource": "docker",
+      "package": "ghcr.io/kyverno/readiness-checker",
+      "version": "v1.20.0",
+      "digest": "sha256:6079a30d75fe7ba868a5a7e5dfa71ee92a3a8bae97adcea1c8cfb1009280ee6c"
     },
     {
       "name": "gateway-api",
@@ -42,10 +98,45 @@
       "digest": "sha256:e482675aec32862d323a9218293ff7de81192337998615e4378c56498473f240"
     },
     {
+      "name": "cert-manager:controller",
+      "datasource": "docker",
+      "package": "quay.io/jetstack/cert-manager-controller",
+      "version": "v1.21.3",
+      "digest": "sha256:9f4f96a33c7774cef24466fcd85031997531a03a8d117f151126baa8d1290dcc"
+    },
+    {
+      "name": "cert-manager:cainjector",
+      "datasource": "docker",
+      "package": "quay.io/jetstack/cert-manager-cainjector",
+      "version": "v1.21.3",
+      "digest": "sha256:083d0e906f8eb44e255fe4ff817ae54e49f9ed82e22f1011bb4e9e4f4b8a641f"
+    },
+    {
+      "name": "cert-manager:webhook",
+      "datasource": "docker",
+      "package": "quay.io/jetstack/cert-manager-webhook",
+      "version": "v1.21.3",
+      "digest": "sha256:055ac8e9de6a0ba6763794838fe38944acc650f68ebe1b01dd8be079e580f458"
+    },
+    {
+      "name": "cert-manager:acmesolver",
+      "datasource": "docker",
+      "package": "quay.io/jetstack/cert-manager-acmesolver",
+      "version": "v1.21.3",
+      "digest": "sha256:c8c1225bb2fe8ab37a330b77f0d8c2ee6a41210fcb54fc07ca606ab9a022b8b7"
+    },
+    {
       "name": "local-path-provisioner",
       "datasource": "github-tags",
       "package": "rancher/local-path-provisioner",
       "version": "v0.0.37"
+    },
+    {
+      "name": "local-path-provisioner:local-path-provisioner",
+      "datasource": "docker",
+      "package": "docker.io/rancher/local-path-provisioner",
+      "version": "v0.0.37",
+      "digest": "sha256:e757967a5ec338f6a9b371c5a9688bedaa8c3578ea3dd4db329ea0084be0a86f"
     },
     {
       "name": "metrics-server",
@@ -55,11 +146,25 @@
       "version": "3.14.0"
     },
     {
+      "name": "metrics-server:metrics-server",
+      "datasource": "docker",
+      "package": "registry.k8s.io/metrics-server/metrics-server",
+      "version": "v0.9.0",
+      "digest": "sha256:d9862115e7c7881280d3d75ca26bda8ffc0fc213315979575bf23ce9826205c0"
+    },
+    {
       "name": "victoria-metrics",
       "datasource": "docker",
       "package": "ghcr.io/victoriametrics/helm-charts/victoria-metrics-single",
       "version": "0.52.0",
       "digest": "sha256:fc3bbb40d9e145203f45350103d90d2a776551dc8d37174c1060a4fceab901a2"
+    },
+    {
+      "name": "victoria-metrics:victoria-metrics",
+      "datasource": "docker",
+      "package": "docker.io/victoriametrics/victoria-metrics",
+      "version": "v1.157.0",
+      "digest": "sha256:322a7a92fdcc269280e9c38af94c83bc76827a31b792acbc60e44394e7f29c20"
     },
     {
       "name": "opencost",
@@ -76,11 +181,25 @@
       "digest": "sha256:62fe8cca72a8770bb33900dd5c0990011ab98f2d6f4420c449ce44b1ca4eebe6"
     },
     {
+      "name": "envoy-gateway:gateway",
+      "datasource": "docker",
+      "package": "docker.io/envoyproxy/gateway",
+      "version": "v1.10.0",
+      "digest": "sha256:c2243d43518bed91d3ed8c2db849a4b7a14ac9b96eb019f2ab104bb1ca8572b1"
+    },
+    {
       "name": "external-dns",
       "datasource": "helm",
       "package": "external-dns",
       "registry": "https://kubernetes-sigs.github.io/external-dns/",
       "version": "1.24.0"
+    },
+    {
+      "name": "external-dns:external-dns",
+      "datasource": "docker",
+      "package": "registry.k8s.io/external-dns/external-dns",
+      "version": "v0.24.0",
+      "digest": "sha256:a80a146d2540fa138565e404f0625157271071a06093021f27ae19d8316d10f9"
     },
     {
       "name": "cnpg",
@@ -111,6 +230,27 @@
       "version": "1.6.2"
     },
     {
+      "name": "secrets-store-csi-driver:driver",
+      "datasource": "docker",
+      "package": "registry.k8s.io/csi-secrets-store/driver",
+      "version": "v1.6.2",
+      "digest": "sha256:939ef17f3840e0902fe5d6d16574bdc2e70636994ca0107f52bb3b9bc67df081"
+    },
+    {
+      "name": "secrets-store-csi-driver:csi-node-driver-registrar",
+      "datasource": "docker",
+      "package": "registry.k8s.io/sig-storage/csi-node-driver-registrar",
+      "version": "v2.16.0",
+      "digest": "sha256:ab482308a4921e28a6df09a16ab99a457e9af9641ff44fb1be1a690d07ce8b70"
+    },
+    {
+      "name": "secrets-store-csi-driver:livenessprobe",
+      "datasource": "docker",
+      "package": "registry.k8s.io/sig-storage/livenessprobe",
+      "version": "v2.18.0",
+      "digest": "sha256:c4cc074199c045dd73ab85f28897e2a32f4d6f38ffdba4f3b13b8007ccbd3570"
+    },
+    {
       "name": "openbao",
       "datasource": "helm",
       "package": "openbao",
@@ -118,11 +258,53 @@
       "version": "0.30.8"
     },
     {
+      "name": "openbao:openbao",
+      "datasource": "docker",
+      "package": "quay.io/openbao/openbao",
+      "version": "2.7.3",
+      "digest": "sha256:ba4b133eb9586630024e71a617e66f37f29cc3534cdd46a6233e098ceded8dc9"
+    },
+    {
+      "name": "openbao-csi-provider:openbao-csi-provider",
+      "datasource": "docker",
+      "package": "quay.io/openbao/openbao-csi-provider",
+      "version": "2.0.3",
+      "digest": "sha256:ad30d5f6223f30f62e8df6e444b84af5b05402a70c09712415dd1d7f139c027e"
+    },
+    {
+      "name": "openbao-csi-provider:openbao",
+      "datasource": "docker",
+      "package": "quay.io/openbao/openbao",
+      "version": "2.7.3",
+      "digest": "sha256:ba4b133eb9586630024e71a617e66f37f29cc3534cdd46a6233e098ceded8dc9"
+    },
+    {
       "name": "argocd",
       "datasource": "docker",
       "package": "ghcr.io/argoproj/argo-helm/argo-cd",
       "version": "10.20.1",
       "digest": "sha256:ab7f212e944229004fa9239237b0e9a6c85fccacf2682ca3869b9b0fab1663d5"
+    },
+    {
+      "name": "argocd:argocd",
+      "datasource": "docker",
+      "package": "quay.io/argoproj/argocd",
+      "version": "v3.6.3",
+      "digest": "sha256:f2e45010dbd6aeff01b845d212b436b2d8e7f44d90d437274906c2ab21e59e0d"
+    },
+    {
+      "name": "argocd:redis",
+      "datasource": "docker",
+      "package": "ecr-public.aws.com/docker/library/redis",
+      "version": "8.6.4-alpine",
+      "digest": "sha256:2cc044fc5a07c9b701f8f1255a309ae9ad7856e694ac03513bf3648c01e40763"
+    },
+    {
+      "name": "cluster-issuers:pause",
+      "datasource": "docker",
+      "package": "registry.k8s.io/pause",
+      "version": "3.10",
+      "digest": "sha256:ee6521f290b2168b6e0935a181d4cff9be1ac3f505666ef0e3c98fae8199917a"
     }
   ]
 }
