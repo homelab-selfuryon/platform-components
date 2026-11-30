@@ -25,6 +25,7 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 			path:    "deploy/chart/local-path-provisioner"
 			version: #ref.version
 		}
+		images: _ // in lexical scope below
 		values: {
 			storageClass: {
 				create:            true
@@ -35,9 +36,12 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 			}
 			// The helper pod (creates and deletes volume directories) defaults to busybox:latest,
 			// which disallow-latest-tag rejects: pinned by tag and digest.
-			helperImage: {
-				repository: "docker.io/library/busybox"
-				tag:        "1.37.0@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec"
+			// Its image is the entry `local-path-provisioner:busybox`.
+			for i in images if i.name == "docker.io/library/busybox" {
+				helperImage: {
+					repository: i.name
+					tag:        "\(i.version)@\(i.digest)"
+				}
 			}
 			helperPod: resources: {
 				requests: {cpu: "10m", memory: "16Mi"}

@@ -197,16 +197,17 @@ import (
 		if #c.namespace != _|_ {
 			namespace: #c.namespace
 		}
-		targetNamespace:   #c.targetNamespace
-		namespaces:        list.Concat([[if #c.namespace != _|_ {#c.namespace}], #c.extraNamespaces])
-		privileged:        #c.privileged
-		allowedNamespaces: list.Concat([[if #c.namespace != _|_ {#c.namespace}], #c.extraNamespaces, #c.rbac.allowedNamespaces, [for k, _ in #c.rbac.namespaced {k}]])
-		bindable:          list.Concat([for w in #c.whitelist {w.bind}])
-		whitelist:         #c.whitelist
-		kubeVersion:       #cluster.kubernetes.version
-		apiVersions:       list.Concat([#c.apiVersions, #cluster.kubernetes.apiVersions])
-		hasPatches:        len(#c.postRender) > 0
-		images:            #c.images
+		targetNamespace:     #c.targetNamespace
+		namespaces:          list.Concat([[if #c.namespace != _|_ {#c.namespace}], #c.extraNamespaces])
+		privileged:          #c.privileged
+		allowedNamespaces:   list.Concat([[if #c.namespace != _|_ {#c.namespace}], #c.extraNamespaces, #c.rbac.allowedNamespaces, [for k, _ in #c.rbac.namespaced {k}]])
+		bindable:            list.Concat([for w in #c.whitelist {w.bind}])
+		whitelist:           #c.whitelist
+		kubeVersion:         #cluster.kubernetes.version
+		apiVersions:         list.Concat([#c.apiVersions, #cluster.kubernetes.apiVersions])
+		hasPatches:          len(#c.postRender) > 0
+		images:              #c.images
+		runtimeRepositories: #c.runtimeRepositories
 		if #c.chart != _|_ {
 			let _chart = #c.chart
 			chart: {

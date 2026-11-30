@@ -189,6 +189,11 @@ Net: {
 	// version, or if any container image is left without a digest.
 	images: [...#Image]
 
+	// Repositories whose images the component's controllers start and choose the digest of
+	// themselves (Flux Operator: the Flux controllers from its distribution; Envoy Gateway: the
+	// proxies). The policy platform-images allows them by repository, digest required.
+	runtimeRepositories: [...=~"^[a-z0-9.-]+\\.[a-z]+(:[0-9]+)?/[a-z0-9._/-]+$"]
+
 	// Kubernetes API groups/versions (`group/version`) the chart may test with Capabilities.
 	apiVersions: [...string]
 }

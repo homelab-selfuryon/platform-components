@@ -37,6 +37,7 @@ import (
 //     kustomization-service-accounts which ServiceAccount a Flux Kustomization may use
 //     helmrelease-service-accounts   HelmReleases: listed components only, own ServiceAccount and namespace
 //     secretobjects-only-in-system   SecretProviderClass `secretObjects` in `*-system` namespaces only
+//     platform-images                outside tenant namespaces: the images of the render only, by digest
 //
 // A policy file adds one entry to _policy: its policy kinds under `global` (validatingPolicy,
 // generatingPolicy, ...), built from #ctx, and the ClusterRoles the Kyverno controllers need for it

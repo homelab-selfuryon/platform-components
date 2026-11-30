@@ -17,6 +17,8 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 		namespace:   #namespace
 		set:         "platform"
 		dependsOn:   ["gateway-api"]
+		// The proxies: Envoy Gateway's default image, pinned by digest in its release.
+		runtimeRepositories: ["docker.io/envoyproxy/envoy"]
 
 		chart: schema.#Chart & {
 			#ref:        _ref
