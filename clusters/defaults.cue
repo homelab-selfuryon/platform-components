@@ -30,14 +30,15 @@ import (
 	"github.com/homelab-selfuryon/platform-components/policies"
 )
 
-// Everything a cluster needs besides its config and pins: version resolution, the components and
-// their render. A cluster unifies #Platform with its config and pins, then overrides values:
+// Everything a cluster needs besides its config, pins and component set: version resolution, how
+// each component is built and the render. A cluster unifies #Platform with its config, pins and the
+// components it runs, then sets values of its own:
 //
-//   cluster: defaults.#Platform & {config: {...}, #pins: _pins}
+//   cluster: defaults.#Platform & {config: {...}, #pins: _pins, #run: ["cilium", ...]}
 //   cluster: components: cilium: values: hubble: relay: enabled: false
 //
-// Components cannot be removed by unification: a cluster that needs a smaller platform defines
-// its own list from the same component packages.
+// The policies, rbac and the teams' components are derived and always there; every other
+// component runs only where a cluster lists it in #run.
 #Cluster: {
 	config: schema.#Cluster
 
@@ -76,14 +77,45 @@ import (
 	// nothing in `platform` (external-dns waiting for a token, say) can hold them back.
 	config: sets: ["rbac", "system", "policy", "platform", "tenants"]
 
+	// The platform components this cluster runs besides the foundation, by name (the keys of
+	// #available). A component's dependsOn must run too.
+	#run:       [...or([for n, _ in #available {n}])]
+	_runUnique: true & list.UniqueItems(#run)
+
 	components: {
+		// The foundation every cluster runs: the network (every component's network policy is a
+		// CiliumNetworkPolicy), the delivery and the admission policies.
 		cilium: (app_cilium.#Cilium & {#cluster: config, #ref: versions.cilium}).component
 		"flux-operator": (app_fluxoperator.#Flux & {
 			#cluster:  config
 			#operator: versions["flux-operator"]
 			#flux:     versions.flux
 		}).component
-		kyverno:         (app_kyverno.#Kyverno & {#cluster: config, #ref: versions.kyverno}).component
+		kyverno: (app_kyverno.#Kyverno & {#cluster: config, #ref: versions.kyverno}).component
+
+		// In the order of #available, not of #run: the render does not depend on how a cluster lists them.
+		for n, c in #available if list.Contains(#run, n) {(n): c}
+
+		// Derived from the others: the policies bind ServiceAccounts to the components, the rbac set
+		// creates them. A comprehension, so that they follow the platform components (their order is
+		// the order of rules and objects in the render).
+		for n, c in {
+			"kyverno-policies":      (policies.#Policies & {#cluster: config, #components: _base, #teams: teams.Teams}).component
+			"kyverno-policies-rbac": policies.#PolicyRBAC.component
+			rbac:                    (app_rbac.#RBAC & {#cluster: config, #components: _noRBAC}).component
+		} {(n): c}
+
+		// One component per team in teams/.
+		for n, t in teams.Teams {
+			"team-\(n)": (teams.#Tenants & {#team: t}).component
+		}
+	}
+
+	// Every component another one waits for (dependsOn) runs in the cluster.
+	_dependsOn: {for n, c in components for d in c.dependsOn {"\(n) -> \(d)": true & components[d] != _|_}}
+
+	// How each platform component is built; only those in #run are.
+	#available: {
 		"gateway-api":   (app_gatewayapi.#GatewayAPI & {#cluster: config, #ref: versions["gateway-api"]}).component
 		"cert-manager":  (app_certmanager.#CertManager & {#cluster: config, #ref: versions["cert-manager"]}).component
 		"internal-ca":   (app_internalca.#InternalCA & {#cluster: config}).component
@@ -115,17 +147,6 @@ import (
 
 		"cluster-issuers": (app_clusterissuers.#ClusterIssuers & {#cluster: config}).component
 		gateways:          (app_gateways.#Gateways & {#cluster: config}).component
-
-		// One component per team in teams/.
-		for n, t in teams.Teams {
-			"team-\(n)": (teams.#Tenants & {#team: t}).component
-		}
-
-		// Derived from the others: the policies bind ServiceAccounts to the components, the rbac set
-		// creates them.
-		"kyverno-policies":      (policies.#Policies & {#cluster: config, #components: _base, #teams: teams.Teams}).component
-		"kyverno-policies-rbac": policies.#PolicyRBAC.component
-		rbac:                    (app_rbac.#RBAC & {#cluster: config, #components: _noRBAC}).component
 	}
 
 	// The policies and rbac are built from everything else, rbac also from the policies. They are
