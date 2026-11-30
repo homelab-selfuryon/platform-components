@@ -3,20 +3,10 @@
 There is no cloud bill: the cost is the machine (amortized) and its power. OpenCost spreads that
 over the workloads from what they request and use, read from VictoriaMetrics.
 
-```mermaid
----
-config:
-  flowchart:
-    wrappingWidth: 260
----
-flowchart LR
-    kubelet["<b>kubelets</b><br/>node and cAdvisor<br/>metrics"]
-    vm["<b>VictoriaMetrics</b><br/>victoria-metrics-system,<br/>90 days"]
-    oc["<b>OpenCost</b><br/>opencost-system,<br/>price list"]
-    kubelet -->|scrape| vm
-    oc -->|"its own metrics<br/>(scrape)"| vm
-    vm -->|PromQL| oc
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/homelab-selfuryon/meta/main/diagrams/finops-dark.png">
+  <img alt="VictoriaMetrics scrapes the kubelets (node and cAdvisor metrics) and OpenCost's own metrics; OpenCost queries VictoriaMetrics with PromQL and prices the usage." src="https://raw.githubusercontent.com/homelab-selfuryon/meta/main/diagrams/finops-light.png">
+</picture>
 
 - **Prices** are in `components/observability/opencost/opencost.cue` (`_prices`), per CPU core-hour,
   GB-hour of memory and GB-hour of disk, with the formula next to them. The committed values are
