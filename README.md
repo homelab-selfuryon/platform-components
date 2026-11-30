@@ -1,9 +1,14 @@
 # platform-components
 
 Everything cluster-scoped in the [homelab-selfuryon](https://github.com/homelab-selfuryon) platform,
-as CUE: the cluster definitions (Talos), the platform components (charts rendered to plain objects),
-the Kyverno policies and the onboarding of product teams. The delivery flow and the contracts
-between the repositories are in
+as CUE:
+
+- the cluster definitions (Talos);
+- the platform components, charts rendered to plain objects;
+- the Kyverno policies;
+- the onboarding of product teams.
+
+The delivery flow and the contracts between the repositories are in
 [`meta/delivery.md`](https://github.com/homelab-selfuryon/meta/blob/main/delivery.md).
 
 CUE module `github.com/homelab-selfuryon/platform-components@v0`. Owner: the platform team.
@@ -15,11 +20,12 @@ CUE module `github.com/homelab-selfuryon/platform-components@v0`. Owner: the pla
   <img alt="Renovate bumps latest.json, promote copies versions into a cluster's pins.json; the PR renders, checks and shows an object diff; on main a signed cluster artifact is pushed and a PR to gitops releases.json opened for the platform to approve; after merge gitops publishes, Flux verifies and applies set by set, a Kustomization per component with its own ServiceAccount." src="https://raw.githubusercontent.com/homelab-selfuryon/meta/main/diagrams/platform-change-light.png">
 </picture>
 
-This repository holds _inputs_: component definitions and the version pins of each cluster. Where
-each cluster runs which artifact (the output lock) is `gitops`; rollback is a revert there. PR checks
-call `components-check.yaml` from `github-workflows`. The release (push and sign the cluster artifact,
-PR to `gitops`) runs in this repository's own `.github/workflows/release.yaml`, so the signature
-names this repository and `main` — Flux accepts nothing else.
+- This repository holds the _inputs_: component definitions and the version pins of each cluster.
+- Which artifact each cluster runs (the output lock) is in `gitops`; a rollback is a revert there.
+- PR checks call `components-check.yaml` from `github-workflows`.
+- The release (push and sign the cluster artifact, PR to `gitops`) runs in this repository's own
+  `.github/workflows/release.yaml`, so the signature names this repository and `main`: Flux accepts
+  nothing else.
 
 ## Layout
 
@@ -78,66 +84,79 @@ The versions it runs are in [`clusters/alpha-01/pins.json`](clusters/alpha-01/pi
   <img alt="Renovate updates registry/latest.json and promote copies versions into clusters/<cluster>/pins.json: charts by digest or by the commit of a git tag, every image as <component>:<image> by digest; versions can be frozen, skipped or held per cluster, and Kyverno admits only the images of the render." src="https://raw.githubusercontent.com/homelab-selfuryon/meta/main/diagrams/pins-light.png">
 </picture>
 
-Renovate updates `registry/latest.json`; `cue cmd promote` (or the Promote workflow) copies
-versions into a cluster's `pins.json` as a pull request. Holds in `registry/holds.cue` (every
-cluster) and `clusters/<c>/holds.cue` (one cluster) keep a component where it is; there are no
-downgrades (roll back by editing `pins.json`) and a new major version only when named.
+**How versions move.** Renovate updates `registry/latest.json`; `cue cmd promote` (or the Promote
+workflow) copies versions into a cluster's `pins.json` as a pull request.
 
-Versions come from `registry/latest.json` through `clusters/alpha-01/pins.json`, every one pinned:
-OCI charts by digest (`1.2.3@sha256:...`, Helm verifies the content), charts without an OCI release
-(metrics-server, the Secrets Store CSI driver, local-path) from git by the commit of their tag
-(`1.2.3@<sha>`, the render checks it out and fails on another commit). Flux itself comes from the
-distribution embedded in the flux-operator image, pinned by digest; `flux` only picks the version in it.
+- Holds in `registry/holds.cue` (every cluster) and `clusters/<c>/holds.cue` (one cluster) keep a
+  component where it is.
+- No downgrades: roll back by editing `pins.json`.
+- A new major version only when the component is named.
 
-Every container image is pinned by digest too. A component's images are the entries
-`<component>:<image>` (`kyverno:background-controller`): the render sets each container image to
-`name:<version>@<digest>` and fails if one is left without a digest, or if the chart asks for a
-newer version than the pin (a chart bump needs its images bumped). Renovate bumps a chart and its
-images in one PR (a `groupName` per component), and promote moves them together: naming or holding a
-component covers its images.
+**What is pinned.** Everything, by digest or commit:
 
-In the cluster, the policy `platform-images` admits in every namespace that is not a team's only
-the images of the render: exactly (tag and digest) for the components outside `system` and for
-Talos' own images (`talos/images.json`), by repository with a digest for the `system` set (it rolls
-out before the policy's new list) and for images an operator picks itself (`runtimeRepositories`:
-Flux controllers, Envoy proxies). `scripts/platform_images.py` fills in the lists after the render.
+| What                                                                          | Pinned as                                                                                     |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| OCI charts                                                                    | `1.2.3@sha256:...`; Helm verifies the content                                                 |
+| charts without an OCI release (metrics-server, Secrets Store CSI, local-path) | `1.2.3@<commit>` of their git tag; the render checks it out and fails on another commit       |
+| container images                                                              | entries `<component>:<image>` (`kyverno:background-controller`) with a digest                 |
+| Flux                                                                          | the distribution in the flux-operator image (pinned by digest); `flux` only picks its version |
+
+**Images.** The render sets each container image to `name:<version>@<digest>` and fails if one is
+left without a digest, or if the chart asks for a newer version than the pin (a chart bump needs
+its images bumped). Renovate bumps a chart and its images in one PR (a `groupName` per component),
+and promote moves them together: naming or holding a component covers its images.
+
+**In the cluster** the policy `platform-images` admits, in every namespace that is not a team's,
+only the images of the render:
+
+- exactly (tag and digest) for the components outside `system` and for Talos' own images
+  (`talos/images.json`);
+- by repository with a digest for the `system` set, which rolls out before the policy's new list,
+  and for images an operator picks itself (`runtimeRepositories`: Flux controllers, Envoy proxies).
+
+`scripts/platform_images.py` fills in the lists after the render.
 
 ## Adding a cluster
 
-1. `clusters/<c>/cluster.cue` (`defaults.#Platform & {config: {...}, #run: {...}}`: `#run` turns
-   components on or off where the cluster differs from the defaults in `clusters/defaults.cue`
-   (`*true` everywhere, `*false` only where turned on); Cilium, Flux and Kyverno run in every
-   cluster; a component's `dependsOn` must run too) and `clusters/<c>/pins.json`:
-   a copy of an existing cluster's pins (a `stable` cluster runs only what is pinned); later
-   versions arrive with `cue cmd promote -t from=<cluster> -t to=<c>`. `clusters/<c>/holds.cue`
-   (`cluster: config: holds: {}`): components promote must leave alone on this cluster.
-2. Register it in `clusters/clusters.cue` (import and `Clusters: "<c>": ...`).
-3. Add it to the `to` and `from` options of `.github/workflows/promote.yaml`: the Promote
+1. `clusters/<c>/cluster.cue`: `defaults.#Platform & {config: {...}, #run: {...}}`.
+   - `#run` turns components on or off where the cluster differs from the defaults in
+     `clusters/defaults.cue` (`*true` everywhere, `*false` only where turned on).
+   - Cilium, Flux and Kyverno run in every cluster; a component's `dependsOn` must run too.
+2. `clusters/<c>/pins.json`: a copy of an existing cluster's pins (a `stable` cluster runs only
+   what is pinned). Later versions arrive with `cue cmd promote -t from=<cluster> -t to=<c>`.
+3. `clusters/<c>/holds.cue` (`cluster: config: holds: {}`): components promote must leave alone on
+   this cluster.
+4. Register it in `clusters/clusters.cue` (import and `Clusters: "<c>": ...`).
+5. Add it to the `to` and `from` options of `.github/workflows/promote.yaml`: the Promote
    workflow offers clusters as a choice, and the Check workflow fails while a cluster in
    `clusters/` is missing there.
-4. `gitops`: `clusters/<c>/` and its import in `registry.cue` (see its README); the first release
+6. `gitops`: `clusters/<c>/` and its import in `registry.cue` (see its README); the first release
    from `main` fills `releases.json`.
-5. Bootstrap the cluster: [docs/bootstrap.md](docs/bootstrap.md).
+7. Bootstrap the cluster: [docs/bootstrap.md](docs/bootstrap.md).
 
 ## What the render guarantees
 
-- **Plain objects by default.** `helm template` runs in CI from typed CUE values
-  (`--kube-version` and `--api-versions` from the cluster definition). Helm hooks: install hooks
-  become ordinary objects, upgrade/delete/test hooks are dropped (`scripts/render_component.py`).
-  `variant: "helmrelease"` is the listed exception for a chart whose hooks or `lookup` matter
-  (Kyverno on alpha-01: its upgrade hooks migrate stored resources, its delete hooks remove the
-  webhooks first). The artifact then holds a `HelmRelease` and its `OCIRepository` (chart by digest)
-  in `flux-system`, installing into the component's namespace as the component's ServiceAccount
-  (policy `helmrelease-service-accounts`); CI still renders the chart, hooks included, to
-  `out/<c>/.approx` for the diff, the whitelist and Kyverno without publishing it. Only privileged
-  components may use it for now.
+- **Plain objects by default.** `helm template` runs in CI from typed CUE values, with
+  `--kube-version` and `--api-versions` from the cluster definition. Install hooks become ordinary
+  objects; upgrade, delete and test hooks are dropped (`scripts/render_component.py`).
+- **A Flux HelmRelease when the hooks matter.** `variant: "helmrelease"` is for a chart whose hooks
+  or `lookup` matter: Kyverno on alpha-01, whose upgrade hooks migrate stored resources and whose
+  delete hooks remove the webhooks first.
+  - The artifact then holds a `HelmRelease` and its `OCIRepository` (chart by digest) in
+    `flux-system`, installing into the component's namespace as the component's ServiceAccount
+    (policy `helmrelease-service-accounts`).
+  - CI still renders the chart, hooks included, to `out/<c>/.approx` for the diff, the whitelist and
+    Kyverno, without publishing it.
+  - Only privileged components may use it for now.
 - **Deterministic.** Two renders of the same inputs are byte-identical (checked), so an unchanged platform is
   never re-published.
 - **Cluster-scoped whitelist, enforced three times.** A component lists the cluster-scoped kinds and
-  names it may create. `cue cmd check` verifies the render; the `rbac` set gives the component's Flux
-  ServiceAccount RBAC for exactly those kinds (and `escalate`/`bind` on exactly its ClusterRoles);
-  the policy `component-whitelist` checks the names at admission (which RBAC `create` cannot
-  restrict). Tenants have none.
+  names it may create. Tenants have none.
+  - `cue cmd check` verifies the render.
+  - The `rbac` set gives the component's Flux ServiceAccount RBAC for exactly those kinds, and
+    `escalate`/`bind` on exactly its ClusterRoles.
+  - The policy `component-whitelist` checks the names at admission, which RBAC `create` cannot
+    restrict.
 
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/homelab-selfuryon/meta/main/diagrams/whitelist-dark.png">
@@ -160,11 +179,11 @@ offline); platform components that need a Kubernetes Secret get it from the CSI 
 
 ## Placeholders
 
-alpha-01 uses its real private networks (an IPv6 ULA prefix and an RFC 1918 LAN) and the domain
-`homelab.ys7.me`, whose records point at those private addresses (`meta/decisions.md`). Nothing
-public is committed: no public prefix, disk, serial or MAC; the install disk lives in the git-ignored
-`.secrets/talos/<cluster>/local.yaml`. Other examples use `homelab.example`, 192.0.2.0/24 and
-2001:db8::/32.
+- alpha-01 uses its real private networks (an IPv6 ULA prefix and an RFC 1918 LAN) and the domain
+  `homelab.ys7.me`, whose records point at those private addresses (`meta/decisions.md`).
+- Nothing public is committed: no public prefix, disk, serial or MAC. The install disk lives in the
+  git-ignored `.secrets/talos/<cluster>/local.yaml`.
+- Other examples use `homelab.example`, 192.0.2.0/24 and 2001:db8::/32.
 
 ## Development
 
