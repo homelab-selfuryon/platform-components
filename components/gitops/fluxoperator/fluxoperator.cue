@@ -24,6 +24,9 @@ import (
 		description: "Flux Operator and the FluxInstance (multi-tenant lockdown)."
 		namespace:   #namespace
 		set:         "system"
+		// The controllers the FluxInstance runs: the operator takes their digests from its
+		// distribution.
+		runtimeRepositories: [for c in manifests.scoped[#namespace].fluxInstance.flux.spec.components {"ghcr.io/fluxcd/\(c)"}]
 		// Created by bootstrap together with the first Flux objects.
 		createNamespace: false
 		privileged:      true

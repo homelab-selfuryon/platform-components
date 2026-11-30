@@ -19,6 +19,7 @@
   "cert-manager:acmesolver": "v1.21.3@sha256:c8c1225bb2fe8ab37a330b77f0d8c2ee6a41210fcb54fc07ca606ab9a022b8b7",
   "local-path-provisioner": "v0.0.37",
   "local-path-provisioner:local-path-provisioner": "v0.0.37@sha256:e757967a5ec338f6a9b371c5a9688bedaa8c3578ea3dd4db329ea0084be0a86f",
+  "local-path-provisioner:busybox": "1.37.0@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec",
   "metrics-server": "3.14.0",
   "metrics-server:metrics-server": "v0.9.1@sha256:9b0ba1926e1d3089673f45461c3c1416109dea33b3ba3434048defd380df329b",
   "envoy-gateway": "1.10.0@sha256:62fe8cca72a8770bb33900dd5c0990011ab98f2d6f4420c449ce44b1ca4eebe6",

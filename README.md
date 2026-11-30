@@ -102,6 +102,12 @@ newer version than the pin (a chart bump needs its images bumped). Renovate bump
 images in one PR (a `groupName` per component), and promote moves them together: naming or holding a
 component covers its images.
 
+In the cluster, the policy `platform-images` admits in every namespace that is not a team's only
+the images of the render: exactly (tag and digest) for the components outside `system` and for
+Talos' own images (`talos/images.json`), by repository with a digest for the `system` set (it rolls
+out before the policy's new list) and for images an operator picks itself (`runtimeRepositories`:
+Flux controllers, Envoy proxies). `scripts/platform_images.py` fills in the lists after the render.
+
 ## Adding a cluster
 
 1. `clusters/<c>/cluster.cue` (`defaults.#Platform & {config: {...}, #run: [...]}`: `#run` names the

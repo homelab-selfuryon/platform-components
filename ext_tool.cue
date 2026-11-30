@@ -103,6 +103,20 @@ command: render: {
 				}
 			}
 		}
+
+		// The policy platform-images lists what the whole render runs: filled in once every component
+		// is rendered.
+		"mkwork": file.MkdirAll & {$after: clean, path: "\(_base)/.work"}
+		"system-images": file.Create & {
+			$after:   command.render.mkwork
+			filename: "\(_base)/.work/system-images.json"
+			contents: json.Marshal([for _, i in _c.config.systemImages {i}])
+		}
+		"platform-images": exec.Run & {
+			// Task references directly in the list: through list.Concat they are not seen as dependencies.
+			$after: [command.render["system-images"], for _, s in _c.rendered.sets for n in s.names {command.render["run-\(n)"]}]
+			cmd:    ["python3", "-I", "scripts/platform_images.py", _base]
+		}
 	}
 }
 

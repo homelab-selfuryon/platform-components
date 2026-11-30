@@ -88,6 +88,10 @@ def main():
                     errors.append(f"{who}: namespaced object without a namespace")
                 elif not meta.get("privileged") and not any(fnmatch.fnmatchcase(ns, p) for p in allowed_ns):
                     errors.append(f"{who}: namespace {ns} is not one of the component's namespaces {allowed_ns}")
+    # A render that stopped early (a chart download failed) never filled in platform-images.
+    policy = base / "policy" / "components" / "kyverno-policies" / "manifests.yaml"
+    if policy.exists() and "@@PLATFORM_IMAGES_" in policy.read_text():
+        errors.append(f"{policy}: platform-images lists not filled in; the render did not finish, run it again")
     for e in errors:
         print(e, file=sys.stderr)
     total = sum(len(v) for v in docs.values())

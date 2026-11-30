@@ -139,6 +139,13 @@
       "digest": "sha256:e757967a5ec338f6a9b371c5a9688bedaa8c3578ea3dd4db329ea0084be0a86f"
     },
     {
+      "name": "local-path-provisioner:busybox",
+      "datasource": "docker",
+      "package": "docker.io/library/busybox",
+      "version": "1.37.0",
+      "digest": "sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec"
+    },
+    {
       "name": "metrics-server",
       "datasource": "helm",
       "package": "metrics-server",
