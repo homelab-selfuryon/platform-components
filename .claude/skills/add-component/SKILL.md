@@ -100,11 +100,15 @@ Then `cue cmd promote -t to=<cluster> -t components=x` writes it into `clusters/
 
 ## 3. Wire it into the cluster
 
-`clusters/defaults.cue`, in `#Platform.components` (aliased import, the component name as key):
+`clusters/defaults.cue`, in `#Platform.#available` (aliased import, the component name as key):
 
 ```cue
 x: (app_x.#X & {#cluster: config, #ref: versions.x}).component
 ```
+
+Then add `"x"` to `#run` in `clusters/<c>/cluster.cue` of every cluster that should run it: a
+component runs only where a cluster lists it (Cilium, Flux and Kyverno excepted: every cluster
+runs them). A component it `dependsOn` must be in the same list, or the cluster fails to evaluate.
 
 Per-cluster values: `cluster: components: x: values: foo: "bar"` in `clusters/<c>/cluster.cue`.
 

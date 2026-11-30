@@ -174,6 +174,13 @@ fields named like imports (`bootstrap`, `clusters`): alias the import (`pkg_boot
 components they need (`_base`, `_noRBAC` in `clusters/defaults.cue`): a component value that contains
 itself is a structural cycle, even if only metadata is read.
 
+### Field order: regular fields first, then comprehensions
+
+Iterating a struct (`for k, v in s`) follows field order, and fields a comprehension produces come
+after the regular fields of the same struct, whatever their place in the source. When the order is
+visible (rules or objects in a render built from `components`), produce the fields that must follow
+the comprehension through a comprehension too (`kyverno-policies`, `rbac` in `clusters/defaults.cue`).
+
 ### Stdlib surprises
 
 - `list.UniqueItems` returns a bool, it does not dedupe: use a struct (`{for x in l {(x): true}}`).

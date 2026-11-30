@@ -57,7 +57,7 @@ policies/                      Kyverno CEL policies (workloads, tenants, compone
 teams/                         catalog.json (which teams exist, from the catalog) -> Teams with defaults, <team>.cue for a team's own values, render
 bootstrap/                     what is applied by hand once
 clusters/<cluster>/            cluster.cue, pins.json, talos/ (machine config patches + gen.sh)
-clusters/defaults.cue          #Platform: the component list every cluster starts from
+clusters/defaults.cue          #Platform: how each component is built; a cluster picks them (#run)
 crd/                           CUE schemas generated with `cue get crd` (Cilium, Flux Operator, Kyverno)
 ext_tool.cue                   `cue cmd` commands
 scripts/                       render_component.py, check_whitelist.py, kyverno-check.sh, cue-vet.bash, ...
@@ -97,7 +97,9 @@ pinned by digest as well (`1.2.3@sha256:...`): Helm verifies the content.
 
 ## Adding a cluster
 
-1. `clusters/<c>/cluster.cue` (`defaults.#Platform & {config: {...}}`) and `clusters/<c>/pins.json`:
+1. `clusters/<c>/cluster.cue` (`defaults.#Platform & {config: {...}, #run: [...]}`: `#run` names the
+   components the cluster runs besides the foundation, Cilium, Flux and Kyverno, which every cluster
+   runs; a component's `dependsOn` must be there too) and `clusters/<c>/pins.json`:
    a copy of an existing cluster's pins (a `stable` cluster runs only what is pinned); later
    versions arrive with `cue cmd promote -t from=<cluster> -t to=<c>`. `clusters/<c>/holds.cue`
    (`cluster: config: holds: {}`): components promote must leave alone on this cluster.
