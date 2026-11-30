@@ -24,7 +24,7 @@
     {
       "description": "The CloudNativePG chart and the operator image it runs (pinned by digest for the tenant image policy) move together.",
       "matchPackageNames": [
-        "cloudnative-pg",
+        "ghcr.io/cloudnative-pg/charts/cloudnative-pg",
         "ghcr.io/cloudnative-pg/cloudnative-pg"
       ],
       "groupName": "cloudnative-pg"
@@ -89,7 +89,7 @@
     {
       "description": "external-dns: the chart (if any) and its images (`external-dns:<image>` in latest.json) move together; the render fails if the chart asks for another image version.",
       "matchPackageNames": [
-        "external-dns",
+        "registry.k8s.io/external-dns/charts/external-dns",
         "registry.k8s.io/external-dns/external-dns"
       ],
       "groupName": "external-dns"
@@ -107,7 +107,7 @@
     {
       "description": "openbao: the chart (if any) and its images (`openbao:<image>` in latest.json) move together; the render fails if the chart asks for another image version.",
       "matchPackageNames": [
-        "openbao",
+        "ghcr.io/openbao/charts/openbao",
         "quay.io/openbao/openbao",
         "quay.io/openbao/openbao-csi-provider"
       ],

@@ -17,6 +17,7 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 #OpenBao: {
 	#cluster: schema.#Cluster
 	#ref:     schema.#Ref
+	let _ref = #ref
 
 	let _tls = "/openbao/userconfig/openbao-tls"
 	let _seal = "/openbao/userconfig/openbao-seal-key"
@@ -29,10 +30,10 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 		dependsOn:   ["internal-ca", "local-path-provisioner"]
 
 		chart: schema.#Chart & {
-			kind:    "helm"
-			url:     "https://openbao.github.io/openbao-helm"
-			name:    "openbao"
-			version: #ref.version
+			#ref: _ref
+			kind: "oci"
+			url:  "oci://ghcr.io/openbao/charts"
+			name: "openbao"
 		}
 		values: {
 			global: tlsDisable: false

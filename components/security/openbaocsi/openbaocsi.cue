@@ -10,6 +10,7 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 #OpenBaoCSI: {
 	#cluster: schema.#Cluster
 	#ref:     schema.#Ref
+	let _ref = #ref
 
 	component: schema.#Component & {
 		name:        "openbao-csi-provider"
@@ -23,10 +24,10 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 		}
 
 		chart: schema.#Chart & {
-			kind:        "helm"
-			url:         "https://openbao.github.io/openbao-helm"
+			#ref:        _ref
+			kind:        "oci"
+			url:         "oci://ghcr.io/openbao/charts"
 			name:        "openbao"
-			version:     #ref.version
 			releaseName: "openbao-csi-provider"
 		}
 		values: {
