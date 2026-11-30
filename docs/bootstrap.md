@@ -18,7 +18,10 @@ Nothing here runs from CI. Never apply anything to a live cluster without decidi
   `talos/images.json`; `gen.sh` patches them in and the platform's `platform-images` policy allows
   exactly these (`cluster.cue`: `systemImages`). A Kubernetes upgrade is a change there plus
   `talosctl apply-config`, not `talosctl upgrade-k8s` (it would set tags without digests). The
-  installer image in `talos/patches/storage.yaml` is pinned the same way.
+  installer image in `talos/patches/storage.yaml` is pinned by digest alone (Talos fails on
+  `tag@digest` there). A Talos upgrade: bump it there, `apply-config`, then
+  `talosctl upgrade --drain=false --image <it>`: on a single node a drain only evicts pods into
+  Pending (PodDisruptionBudgets block the rest) and the upgrade stops with the node cordoned.
 - The artifacts exist: `gitops` has published `ghcr.io/homelab-selfuryon/gitops/<cluster>:main`, and
   `platform-components` has released the sets it points to (a merged release PR in `gitops`).
   The packages are public (Flux and Argo CD pull anonymously).
