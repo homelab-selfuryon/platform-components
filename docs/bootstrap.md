@@ -14,6 +14,11 @@ Nothing here runs from CI. Never apply anything to a live cluster without decidi
   (`trustedCIDRs`, `devices`; alpha-01 uses private ranges only and a fixed ULA node address,
   `talos/patches/network.yaml`). What must not be public, like the install disk's serial, goes into
   `.secrets/talos/<cluster>/local.yaml` (git-ignored), which `gen.sh` adds as a last patch.
+- The images Talos runs as pods (control plane, kubelet, CoreDNS) are pinned by digest in
+  `talos/images.json`; `gen.sh` patches them in and the platform's `platform-images` policy allows
+  exactly these (`cluster.cue`: `systemImages`). A Kubernetes upgrade is a change there plus
+  `talosctl apply-config`, not `talosctl upgrade-k8s` (it would set tags without digests). The
+  installer image in `talos/patches/storage.yaml` is pinned the same way.
 - The artifacts exist: `gitops` has published `ghcr.io/homelab-selfuryon/gitops/<cluster>:main`, and
   `platform-components` has released the sets it points to (a merged release PR in `gitops`).
   The packages are public (Flux and Argo CD pull anonymously).
