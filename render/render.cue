@@ -206,6 +206,7 @@ import (
 		kubeVersion:       #cluster.kubernetes.version
 		apiVersions:       list.Concat([#c.apiVersions, #cluster.kubernetes.apiVersions])
 		hasPatches:        len(#c.postRender) > 0
+		images:            #c.images
 		if #c.chart != _|_ {
 			let _chart = #c.chart
 			chart: {

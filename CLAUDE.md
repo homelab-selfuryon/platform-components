@@ -64,7 +64,8 @@ devenv --profile ops shell -- kubectl ...                 # cluster tools (talos
 - devenv: the base shell is what CI needs (render, check, Kyverno) and what CI caches; cluster and
   release tools live in the `ops` profile (`.envrc` enables it). A tool CI needs goes into the base.
 - Versions: `registry/latest.json` (Renovate) -> `cue cmd promote` -> `clusters/<c>/pins.json`.
-  Field order in latest.json is a Renovate regex contract. Promotion policy (scripts/promote.py):
+  Field order in latest.json is a Renovate regex contract. Container images are entries
+  `<component>:<image>` pinned by digest; the render fails on an image without one (README "Versions"). Promotion policy (scripts/promote.py):
   holds in `registry/holds.cue` (every cluster) and `clusters/<c>/holds.cue` (that one), no
   downgrades (roll back by editing pins.json), a new major version only with `components` +
   `allow_major`. A change of latest.json on main promotes to alpha-01 by itself (the push default

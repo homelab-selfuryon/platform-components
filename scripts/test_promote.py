@@ -123,5 +123,45 @@ class Selection(unittest.TestCase):
         self.assertIn("| `postgresql` | 18.7-system-trixie `bbbbbbbbbbbb` | 19.0-system-trixie `777777777777` |", body)
 
 
+D1 = "@sha256:" + "1" * 64
+D2 = "@sha256:" + "2" * 64
+
+
+class Groups(unittest.TestCase):
+    PINS = {"kyverno": "3.10.0" + D1, "kyverno:kyverno": "v1.20.0" + D1, "kyverno:kyvernopre": "v1.20.0" + D1}
+    OFFER = {"kyverno": "3.11.0" + D2, "kyverno:kyverno": "v1.21.0" + D2, "kyverno:kyvernopre": "v1.21.0" + D2}
+
+    def test_group_moves_together(self):
+        p = run(self.PINS, self.OFFER)
+        self.assertEqual(set(p.moves), set(self.PINS))
+
+    def test_hold_on_component_holds_images(self):
+        p = run(self.PINS, self.OFFER, holds={"kyverno": {"reason": "r", "since": TODAY}})
+        self.assertEqual(p.moves, {})
+        self.assertEqual(set(p.skipped), set(self.PINS))
+
+    def test_one_skipped_member_skips_the_group(self):
+        offer = dict(self.OFFER, **{"kyverno:kyvernopre": "v2.0.0" + D2})
+        p = run(self.PINS, offer)
+        self.assertEqual(p.moves, {})
+        self.assertIn("major", p.skipped["kyverno:kyvernopre"][2])
+        self.assertIn("moves with `kyverno:kyvernopre`", p.skipped["kyverno"][2])
+
+    def test_naming_a_component_names_its_images(self):
+        pins = dict(self.PINS, cilium="1.20.5")
+        offer = dict(self.OFFER, cilium="1.20.6")
+        p = run(pins, offer, named=["kyverno"])
+        self.assertEqual(set(p.moves), set(self.PINS))
+
+    def test_group_without_an_entry_of_its_own(self):
+        pins = {"openbao-csi-provider:openbao": "2.7.3" + D1}
+        p = run(pins, {"openbao-csi-provider:openbao": "2.7.4" + D2}, named=["openbao-csi-provider"])
+        self.assertEqual(set(p.moves), set(pins))
+
+    def test_excluding_a_component_excludes_its_images(self):
+        p = run(self.PINS, self.OFFER, excluded=["kyverno"])
+        self.assertEqual(p.moves, {})
+
+
 if __name__ == "__main__":
     unittest.main()

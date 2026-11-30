@@ -39,12 +39,19 @@ _clusterRoles: [
 			url:  "oci://quay.io/jetstack/charts"
 			name: "cert-manager"
 		}
+		images: _ // in lexical scope below
 		values: {
 			crds: enabled: true
 			global: leaderElection: namespace: #namespace
 			// The check runs as a Helm hook Job; the Kustomization's wait covers the same.
 			startupapicheck: enabled: false
 			prometheus: enabled:      false
+
+			// The ACME HTTP-01 solver image is a controller flag, not a container: the render cannot
+			// pin it, so the values do (its `images` entry).
+			for i in images if i.name == "quay.io/jetstack/cert-manager-acmesolver" {
+				acmesolver: image: tag: "\(i.version)@\(i.digest)"
+			}
 		}
 
 		network: {

@@ -23,6 +23,17 @@ latest: #Versions & {
 	}
 }
 
+// Container images of the components: entries named `<component>:<image>`; Renovate bumps them
+// together with their chart (packageRules in renovate.json) and promote moves them together.
+images: {
+	for e in _latest.components if e.name =~ ":" {
+		(e.name): {
+			component: strings.Split(e.name, ":")[0]
+			name:      e.package
+		}
+	}
+}
+
 // Versions a cluster runs, from its channel and pins (clusters/<name>/pins.json):
 //   fast:   latest.json, with pins on top (Renovate updates roll out directly)
 //   stable: pins only; every component the cluster uses must be pinned

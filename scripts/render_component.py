@@ -6,6 +6,12 @@ Usage: render_component.py <workdir> <outdir> [<approx-file>]
 <workdir> holds what `cue cmd render` wrote: meta.json, values.json (charts), plain.yaml (the
 plain objects), patches.json (post-render kustomize patches). <outdir> receives manifests.yaml.
 
+Images: every container image is pinned by digest. meta.json's `images` (the component's
+`<component>:<image>` entries) must not be older than the version the chart asks for (an image may
+move ahead of its chart: redis, CSI sidecars), with the same suffix; variant B sets them to
+`name:<version>@<digest>` (kustomize images), variant A's component sets its values itself. A
+container image without a digest afterwards fails the render.
+
 Variant B (render): helm template + plain objects + patches -> manifests.yaml.
 Variant A (helmrelease): manifests.yaml is the plain objects (HelmRelease and its source); the
 chart is rendered to <approx-file> only, for diffs and checks, and never published. Its hooks are
@@ -26,6 +32,7 @@ _Dumper = getattr(yaml, "CSafeDumper", yaml.SafeDumper)
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from kube_scope import crd_scopes, is_cluster_scoped  # noqa: E402
+from promote import parse  # noqa: E402
 
 root = pathlib.Path(__file__).resolve().parent.parent
 
@@ -130,6 +137,85 @@ def patch(docs, patches, workdir):
     return [d for d in yaml.load_all(out, Loader=_Loader) if d]
 
 
+CONTAINER_KEYS = ("containers", "initContainers", "ephemeralContainers")
+
+
+def container_images(docs):
+    """Every container image in the objects (pod templates at any depth), with where it is."""
+    found = []
+
+    def walk(node, where):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k in CONTAINER_KEYS and isinstance(v, list):
+                    found.extend((c["image"], where) for c in v if isinstance(c, dict) and isinstance(c.get("image"), str))
+                else:
+                    walk(v, where)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v, where)
+
+    for d in docs:
+        walk(d, f"{d.get('kind')}/{d.get('metadata', {}).get('name')}")
+    return found
+
+
+def split_image(ref):
+    """`name[:tag][@digest]` -> (name, tag, digest); a registry port is part of the name."""
+    rest, _, digest = ref.partition("@")
+    slash = rest.rfind("/")
+    colon = rest.rfind(":")
+    if colon > slash:
+        return rest[:colon], rest[colon + 1 :], digest or None
+    return rest, None, digest or None
+
+
+def behind(pinned, asked):
+    """The pinned version is older than the one the chart asks for, or of another kind."""
+    if pinned == asked:
+        return False
+    p, a = parse(pinned), parse(asked)
+    if p is None or a is None or p.suffix != a.suffix:
+        return True
+    n = max(len(p.core), len(a.core))
+    return p.core + (0,) * (n - len(p.core)) < a.core + (0,) * (n - len(a.core))
+
+
+def check_versions(docs, images, name):
+    """A chart bump needs its images bumped too: a pin may be newer than the chart, not older."""
+    want = {i["name"]: i["version"] for i in images}
+    bad = sorted(
+        {
+            f"{ref} in {where}: the component pins {want[n]}"
+            for ref, where in container_images(docs)
+            for n, tag, _ in [split_image(ref)]
+            if n in want and tag is not None and behind(want[n], tag)
+        }
+    )
+    if bad:
+        sys.exit(f"{name}: the chart asks for newer images than registry/latest.json pins (bump them with the chart):\n  " + "\n  ".join(bad))
+
+
+def check_pinned(docs, name):
+    bad = sorted({f"{ref} in {where}" for ref, where in container_images(docs) if split_image(ref)[2] is None})
+    if bad:
+        sys.exit(
+            f"{name}: images without a digest (add `{name}:<image>` entries to registry/latest.json and the clusters' pins.json):\n  "
+            + "\n  ".join(bad)
+        )
+
+
+def set_images(docs, images):
+    """name[:tag] -> name:<version>@<digest> in every container (kustomize images)."""
+    with tempfile.TemporaryDirectory() as t:
+        t = pathlib.Path(t)
+        (t / "resources.yaml").write_text(yaml.dump_all(docs, Dumper=_Dumper, sort_keys=True))
+        k = {"resources": ["resources.yaml"], "images": [{"name": i["name"], "newTag": f"{i['version']}@{i['digest']}"} for i in images]}
+        (t / "kustomization.yaml").write_text(yaml.dump(k, Dumper=_Dumper, sort_keys=True))
+        out = run(["kustomize", "build", str(t)])
+    return [d for d in yaml.load_all(out, Loader=_Loader) if d]
+
+
 def write(path, docs):
     crds = crd_scopes(docs)
 
@@ -159,6 +245,12 @@ def main():
     else:
         published, preview = chart_docs + plain, None
 
+    images = meta.get("images", [])
+    rendered = preview if preview is not None else published
+    check_versions(rendered, images, meta["name"])
+    if images and meta["variant"] != "helmrelease":
+        published = set_images(published, images)
+
     patches_file = workdir / "patches.json"
     if meta["hasPatches"]:
         patches = json.loads(patches_file.read_text())
@@ -176,10 +268,13 @@ def main():
             if ns and "namespace" not in m and not is_cluster_scoped(d, crds):
                 m["namespace"] = ns
 
+    check_pinned(preview if preview is not None else published, meta["name"])
+
     write(outdir / "manifests.yaml", published)
     if preview is not None and approx is not None:
         approx.parent.mkdir(parents=True, exist_ok=True)
         write(approx, preview)
 
 
-main()
+if __name__ == "__main__":
+    main()

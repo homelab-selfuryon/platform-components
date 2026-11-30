@@ -62,6 +62,13 @@ import (
 
 	components: schema.#Components
 
+	// Each component's images (registry.images), at the cluster's versions.
+	components: [string]~(N,_): images: [for n, i in registry.images if i.component == N {
+		name:    i.name
+		version: versions[n].version
+		digest:  versions[n].digest
+	}]
+
 	rendered: render.#Cluster & {
 		#cluster:    config
 		#components: components
