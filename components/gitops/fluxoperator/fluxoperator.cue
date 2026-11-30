@@ -24,8 +24,8 @@ import (
 		description: "Flux Operator and the FluxInstance (multi-tenant lockdown)."
 		namespace:   #namespace
 		set:         "system"
-		// The controllers the FluxInstance runs: the operator takes their digests from its
-		// distribution.
+		// The controllers the FluxInstance runs: the operator takes their digests from the
+		// distribution embedded in its image (pinned by digest).
 		runtimeRepositories: [for c in manifests.scoped[#namespace].fluxInstance.flux.spec.components {"ghcr.io/fluxcd/\(c)"}]
 		// Created by bootstrap together with the first Flux objects.
 		createNamespace: false
@@ -46,10 +46,13 @@ import (
 		}
 
 		manifests: scoped: (#namespace): fluxInstance: flux: spec: {
+			// No `artifact`: the operator takes the distribution embedded in its own image, which is
+			// pinned by digest, so the Flux manifests and their image digests are too. With the
+			// public artifact (a moving `latest`) Flux could change without a change here. A new
+			// Flux version comes with a new operator image (Renovate groups them).
 			distribution: {
 				version:  strings.TrimPrefix(#flux.version, "v")
 				registry: "ghcr.io/fluxcd"
-				artifact: "oci://ghcr.io/controlplaneio-fluxcd/flux-operator-manifests"
 			}
 			// No notification-controller: nothing sends or receives alerts yet. helm-controller
 			// serves the (listed) HelmRelease exceptions.

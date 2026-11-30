@@ -6,6 +6,7 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 #MetricsServer: {
 	#cluster: schema.#Cluster
 	#ref:     schema.#Ref
+	let _ref = #ref
 
 	component: schema.#Component & {
 		name:        "metrics-server"
@@ -26,10 +27,13 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 		}]
 
 		chart: schema.#Chart & {
-			kind:    "helm"
-			url:     "https://kubernetes-sigs.github.io/metrics-server/"
-			name:    "metrics-server"
-			version: #ref.version
+			// No OCI chart upstream: from git, the chart tag pinned by its commit.
+			#ref: _ref
+			kind: "git"
+			url:  "https://github.com/kubernetes-sigs/metrics-server"
+			name: "metrics-server"
+			path: "charts/metrics-server"
+			tag:  "metrics-server-helm-chart-\(_ref.version)"
 		}
 		values: {
 			// TODO: Talos' kubelet serving certificates are self-signed until

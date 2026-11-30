@@ -3,11 +3,11 @@
   "extends": ["local>homelab-selfuryon/.github"],
   "customManagers": [
     {
-      "description": "Component versions of the `fast` channel. Each entry names its Renovate datasource and package; helm entries carry the repository URL, OCI charts the digest of the chart.",
+      "description": "Component versions of the `fast` channel. Each entry names its Renovate datasource and package; helm entries carry the repository URL, OCI charts the digest of the chart; git charts (github-tags) the commit of the tag.",
       "customType": "regex",
       "managerFilePatterns": ["/^registry/latest\\.json$/"],
       "matchStrings": [
-        "\"datasource\":\\s*\"(?<datasource>[^\"]+)\",\\s*\"package\":\\s*\"(?<depName>[^\"]+)\",(?:\\s*\"registry\":\\s*\"(?<registryUrl>[^\"]+)\",)?\\s*\"version\":\\s*\"(?<currentValue>[^\"]+)\"(?:,\\s*\"digest\":\\s*\"(?<currentDigest>sha256:[0-9a-f]{64})\")?"
+        "\"datasource\":\\s*\"(?<datasource>[^\"]+)\",\\s*\"package\":\\s*\"(?<depName>[^\"]+)\",(?:\\s*\"registry\":\\s*\"(?<registryUrl>[^\"]+)\",)?\\s*\"version\":\\s*\"(?<currentValue>[^\"]+)\"(?:,\\s*\"digest\":\\s*\"(?<currentDigest>sha256:[0-9a-f]{64}|[0-9a-f]{40})\")?"
       ]
     }
   ],
@@ -30,10 +30,11 @@
       "groupName": "cloudnative-pg"
     },
     {
-      "description": "flux-operator: the chart (if any) and its images (`flux-operator:<image>` in latest.json) move together; the render fails if the chart asks for another image version.",
+      "description": "flux-operator: the chart, its image and the Flux version it ships (the operator image embeds the distribution) move together.",
       "matchPackageNames": [
         "ghcr.io/controlplaneio-fluxcd/charts/flux-operator",
-        "ghcr.io/controlplaneio-fluxcd/flux-operator"
+        "ghcr.io/controlplaneio-fluxcd/flux-operator",
+        "fluxcd/flux2"
       ],
       "groupName": "flux-operator"
     },
@@ -74,7 +75,7 @@
     {
       "description": "metrics-server: the chart (if any) and its images (`metrics-server:<image>` in latest.json) move together; the render fails if the chart asks for another image version.",
       "matchPackageNames": [
-        "metrics-server",
+        "kubernetes-sigs/metrics-server",
         "registry.k8s.io/metrics-server/metrics-server"
       ],
       "groupName": "metrics-server"
@@ -98,7 +99,7 @@
     {
       "description": "secrets-store-csi-driver: the chart (if any) and its images (`secrets-store-csi-driver:<image>` in latest.json) move together; the render fails if the chart asks for another image version.",
       "matchPackageNames": [
-        "secrets-store-csi-driver",
+        "kubernetes-sigs/secrets-store-csi-driver",
         "registry.k8s.io/csi-secrets-store/driver",
         "registry.k8s.io/sig-storage/csi-node-driver-registrar",
         "registry.k8s.io/sig-storage/livenessprobe"
@@ -127,6 +128,18 @@
       "description": "cluster-issuers: the chart (if any) and its images (`cluster-issuers:<image>` in latest.json) move together; the render fails if the chart asks for another image version.",
       "matchPackageNames": ["registry.k8s.io/pause"],
       "groupName": "cluster-issuers"
+    },
+    {
+      "description": "metrics-server tags its chart releases metrics-server-helm-chart-<version>; the app's own tags are not chart versions.",
+      "matchPackageNames": ["kubernetes-sigs/metrics-server"],
+      "matchDatasources": ["github-tags"],
+      "extractVersion": "^metrics-server-helm-chart-(?<version>.+)$"
+    },
+    {
+      "description": "The Secrets Store CSI driver chart is released with the driver's tag v<version>.",
+      "matchPackageNames": ["kubernetes-sigs/secrets-store-csi-driver"],
+      "matchDatasources": ["github-tags"],
+      "extractVersion": "^v(?<version>.+)$"
     }
   ]
 }

@@ -7,6 +7,7 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 #LocalPath: {
 	#cluster: schema.#Cluster
 	#ref:     schema.#Ref
+	let _ref = #ref
 
 	component: schema.#Component & {
 		name:        "local-path-provisioner"
@@ -19,11 +20,11 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 		}
 
 		chart: schema.#Chart & {
-			kind:    "git"
-			url:     "https://github.com/rancher/local-path-provisioner"
-			name:    "local-path-provisioner"
-			path:    "deploy/chart/local-path-provisioner"
-			version: #ref.version
+			#ref: _ref
+			kind: "git"
+			url:  "https://github.com/rancher/local-path-provisioner"
+			name: "local-path-provisioner"
+			path: "deploy/chart/local-path-provisioner"
 		}
 		images: _ // in lexical scope below
 		values: {

@@ -68,7 +68,11 @@ def helm_template(meta, workdir):
             cmd += [ref, "--version", chart["version"]]
     elif chart["kind"] == "git":
         tmp = tempfile.TemporaryDirectory()
-        run(["git", "clone", "--quiet", "--depth", "1", "--branch", chart["version"], chart["url"], tmp.name])
+        run(["git", "clone", "--quiet", "--depth", "1", "--branch", chart.get("tag", chart["version"]), chart["url"], tmp.name])
+        # The tag is pinned by its commit: a moved tag fails the render.
+        head = run(["git", "-C", tmp.name, "rev-parse", "HEAD"]).strip()
+        if "digest" in chart and head != chart["digest"]:
+            sys.exit(f"{meta['name']}: tag {chart.get('tag', chart['version'])} of {chart['url']} is at {head}, pinned {chart['digest']}")
         cmd += [str(pathlib.Path(tmp.name) / chart["path"])]
     cmd += ["--namespace", meta.get("namespace", "default"), "--kube-version", meta["kubeVersion"], "--skip-tests"]
     for a in meta["apiVersions"]:

@@ -8,6 +8,7 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 #CSIDriver: {
 	#cluster: schema.#Cluster
 	#ref:     schema.#Ref
+	let _ref = #ref
 
 	component: schema.#Component & {
 		name:        "secrets-store-csi-driver"
@@ -20,10 +21,13 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 		}
 
 		chart: schema.#Chart & {
-			kind:        "helm"
-			url:         "https://kubernetes-sigs.github.io/secrets-store-csi-driver/charts"
+			// No OCI chart upstream: from git, the release tag pinned by its commit.
+			#ref:        _ref
+			kind:        "git"
+			url:         "https://github.com/kubernetes-sigs/secrets-store-csi-driver"
 			name:        "secrets-store-csi-driver"
-			version:     #ref.version
+			path:        "charts/secrets-store-csi-driver"
+			tag:         "v\(_ref.version)"
 			includeCRDs: true
 		}
 		values: {
