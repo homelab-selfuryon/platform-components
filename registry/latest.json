@@ -2,10 +2,10 @@
   "components": [
     {
       "name": "cilium",
-      "datasource": "helm",
-      "package": "cilium",
-      "registry": "https://helm.cilium.io",
-      "version": "1.20.5"
+      "datasource": "docker",
+      "package": "quay.io/cilium/charts/cilium",
+      "version": "1.20.5",
+      "digest": "sha256:873a782bf1064b08fbb05f64c4ed50fcb66d6f05f981f817bddd91f038b69935"
     },
     {
       "name": "flux-operator",
@@ -189,10 +189,10 @@
     },
     {
       "name": "external-dns",
-      "datasource": "helm",
-      "package": "external-dns",
-      "registry": "https://kubernetes-sigs.github.io/external-dns/",
-      "version": "1.24.0"
+      "datasource": "docker",
+      "package": "registry.k8s.io/external-dns/charts/external-dns",
+      "version": "1.24.0",
+      "digest": "sha256:1273036048cd516dfd077a27b653c15c28aba69b676ec3b081e00be90abec8a5"
     },
     {
       "name": "external-dns:external-dns",
@@ -203,10 +203,10 @@
     },
     {
       "name": "cnpg",
-      "datasource": "helm",
-      "package": "cloudnative-pg",
-      "registry": "https://cloudnative-pg.github.io/charts",
-      "version": "0.29.2"
+      "datasource": "docker",
+      "package": "ghcr.io/cloudnative-pg/charts/cloudnative-pg",
+      "version": "0.29.2",
+      "digest": "sha256:3bfb3670ccb80c7f2e6bef3189c1599ad4b6d6f0a52fb745f986ac5b511d2fc0"
     },
     {
       "name": "cnpg-operator",
@@ -252,10 +252,10 @@
     },
     {
       "name": "openbao",
-      "datasource": "helm",
-      "package": "openbao",
-      "registry": "https://openbao.github.io/openbao-helm",
-      "version": "0.30.8"
+      "datasource": "docker",
+      "package": "ghcr.io/openbao/charts/openbao",
+      "version": "0.30.8",
+      "digest": "sha256:91ec229677b4b6bf14cbb45ddbb6a04dd15afd504459fca33f44646287269c66"
     },
     {
       "name": "openbao:openbao",

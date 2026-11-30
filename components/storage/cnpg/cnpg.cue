@@ -20,6 +20,7 @@ import (
 #CNPG: {
 	#cluster: schema.#Cluster
 	#ref:     schema.#Ref
+	let _ref = #ref
 
 	// ghcr.io/cloudnative-pg/cloudnative-pg; its version must be the chart's appVersion.
 	#operatorRef: schema.#Ref & {digest!: _}
@@ -49,10 +50,10 @@ import (
 		set:         "platform"
 
 		chart: schema.#Chart & {
-			kind:        "helm"
-			url:         "https://cloudnative-pg.github.io/charts"
+			#ref:        _ref
+			kind:        "oci"
+			url:         "oci://ghcr.io/cloudnative-pg/charts"
 			name:        "cloudnative-pg"
-			version:     #ref.version
 			releaseName: "cnpg"
 		}
 		values: {

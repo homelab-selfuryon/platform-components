@@ -33,8 +33,8 @@ import (
 
 		chart: schema.#Chart & {
 			#ref: _ref
-			kind: "helm"
-			url:  "https://helm.cilium.io"
+			kind: "oci"
+			url:  "oci://quay.io/cilium/charts"
 			name: "cilium"
 		}
 		values: {

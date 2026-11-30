@@ -10,6 +10,7 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 #ExternalDNS: {
 	#cluster: schema.#Cluster
 	#ref:     schema.#Ref
+	let _ref = #ref
 
 	let _secret = (schema.#OpenBaoSecret & {
 		#clusterName: #cluster.name
@@ -26,10 +27,10 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 		dependsOn:   ["secrets-store-csi-driver", "openbao-csi-provider", "gateway-api"]
 
 		chart: schema.#Chart & {
-			kind:    "helm"
-			url:     "https://kubernetes-sigs.github.io/external-dns/"
-			name:    "external-dns"
-			version: #ref.version
+			#ref: _ref
+			kind: "oci"
+			url:  "oci://registry.k8s.io/external-dns/charts"
+			name: "external-dns"
 		}
 		values: {
 			provider: name: "cloudflare"
