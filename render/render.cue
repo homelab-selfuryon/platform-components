@@ -223,6 +223,9 @@ import (
 				if _chart.path != _|_ {
 					path: _chart.path
 				}
+				if _chart.kind == "git" {
+					tag: _chart.tag
+				}
 			}
 		}
 	}

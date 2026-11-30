@@ -129,7 +129,8 @@
       "name": "local-path-provisioner",
       "datasource": "github-tags",
       "package": "rancher/local-path-provisioner",
-      "version": "v0.0.37"
+      "version": "v0.0.37",
+      "digest": "49b2be8e26d6d34c9afaa21fa33108d2e82f8955"
     },
     {
       "name": "local-path-provisioner:local-path-provisioner",
@@ -147,10 +148,10 @@
     },
     {
       "name": "metrics-server",
-      "datasource": "helm",
-      "package": "metrics-server",
-      "registry": "https://kubernetes-sigs.github.io/metrics-server/",
-      "version": "3.14.0"
+      "datasource": "github-tags",
+      "package": "kubernetes-sigs/metrics-server",
+      "version": "3.14.0",
+      "digest": "0716b65c02ce17f22be780c5c04af2392aa01b8a"
     },
     {
       "name": "metrics-server:metrics-server",
@@ -231,10 +232,10 @@
     },
     {
       "name": "secrets-store-csi-driver",
-      "datasource": "helm",
-      "package": "secrets-store-csi-driver",
-      "registry": "https://kubernetes-sigs.github.io/secrets-store-csi-driver/charts",
-      "version": "1.6.2"
+      "datasource": "github-tags",
+      "package": "kubernetes-sigs/secrets-store-csi-driver",
+      "version": "1.6.2",
+      "digest": "10cd116be04e012b283c0811618b182b20741e89"
     },
     {
       "name": "secrets-store-csi-driver:driver",

@@ -95,7 +95,10 @@ Add to `registry/latest.json` (Renovate keeps it current), field order matters f
 ```
 
 `digest` for OCI charts: `oras resolve ghcr.io/org/charts/x:1.2.3` (Helm then verifies the content).
-Datasources: `helm` (+ `"registry": "<repo url>"`), `docker`, `github-tags`, `github-releases`.
+Datasources: `docker` (OCI charts and images), `github-tags` (git charts: `digest` is the tag's commit,
+`gh api repos/<o>/<r>/commits/<tag> -q .sha`; a chart tag named differently from its version gets
+`tag:` in the chart and `extractVersion` in renovate.json), `github-releases`. Prefer an OCI chart;
+an HTTP Helm repository (`helm`) cannot be pinned by digest.
 Every container image the component runs needs an entry too, named `x:<image>`, pinned by digest
 (`crane digest <image>:<tag>`), at the version the chart asks for:
 

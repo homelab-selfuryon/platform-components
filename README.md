@@ -92,8 +92,11 @@ One signed artifact per cluster, a directory per set: `<set>/components/<name>/{
 | `platform` | `local-path-provisioner` v0.0.37, `metrics-server` 3.14.0, `victoria-metrics` 0.51.0, `opencost` 2.5.34, `envoy-gateway` 1.10.0, `external-dns` 1.23.0, `cnpg` 0.29.1, `secrets-store-csi-driver` 1.6.2, `openbao` 0.30.7, `openbao-csi-provider` 0.30.7, `argocd` 10.15.0, `cluster-issuers`, `gateways`, `kyverno-policies-rbac` |
 | `tenants`  | `team-notes` (from `teams/catalog.json`)                                                                                                                                                                                                                                                                                           |
 
-Versions come from `registry/latest.json` through `clusters/alpha-01/pins.json`. OCI charts are
-pinned by digest as well (`1.2.3@sha256:...`): Helm verifies the content.
+Versions come from `registry/latest.json` through `clusters/alpha-01/pins.json`, every one pinned:
+OCI charts by digest (`1.2.3@sha256:...`, Helm verifies the content), charts without an OCI release
+(metrics-server, the Secrets Store CSI driver, local-path) from git by the commit of their tag
+(`1.2.3@<sha>`, the render checks it out and fails on another commit). Flux itself comes from the
+distribution embedded in the flux-operator image, pinned by digest; `flux` only picks the version in it.
 
 Every container image is pinned by digest too. A component's images are the entries
 `<component>:<image>` (`kyverno:background-controller`): the render sets each container image to

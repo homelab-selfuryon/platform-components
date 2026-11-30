@@ -6,15 +6,21 @@ import "strings"
 #Chart: {
 	// helm: classic HTTP Helm repository (url = repository)
 	// oci:  chart stored as an OCI artifact (url = repository without the chart name)
-	// git:  chart inside a Git repository at a tag (url = repository, path = chart directory)
+	// git:  chart inside a Git repository at a tag (url = repository, path = chart directory), pinned
+	//       by the tag's commit (digest): the render checks out the tag and fails on another commit
 	kind!:    "helm" | "oci" | "git"
 	url!:     string
 	name!:    string
 	version?: string
-	// Content digest of the OCI chart (sha256:...), when the registry has one. Helm verifies it.
-	digest?: =~"^sha256:[0-9a-f]{64}$"
+	// Content digest of the OCI chart (sha256:...), when the registry has one: Helm verifies it.
+	// A git chart: the commit of the tag (40 hex), which the render verifies.
+	digest?: #Digest
+	if kind == "oci" if digest != _|_ {digest: =~"^sha256:"}
 	if kind == "git" {
 		path!: string
+		// The git tag of `version`, when the repository names its chart tags differently.
+		tag: *version | string
+		if digest != _|_ {digest: =~"^[0-9a-f]{40}$"}
 	}
 
 	// Helm release name (also the name prefix most charts use). Default: the component name.
@@ -211,8 +217,11 @@ Net: {
 // Version of a component: a chart or release version and, for OCI charts, the digest.
 #Ref: {
 	version!: string
-	digest?:  =~"^sha256:[0-9a-f]{64}$"
+	digest?:  #Digest
 }
+
+// An OCI content digest, or the commit of a git tag (git charts).
+#Digest: =~"^(sha256:[0-9a-f]{64}|[0-9a-f]{40})$"
 
 // "1.2.3" or "1.2.3@sha256:<hex>" (the form in latest.json and pins.json).
 #ParseRef: {
