@@ -61,3 +61,23 @@ spec:
   containers:
     - name: app
       image: ghcr.io/homelab-selfuryon/notes-api@sha256:6109e69376e0e295bcf5544d82cbd816ec58f0aa99109db497e38d381a6d3455
+---
+# A controller (autogen): an old ReplicaSet with an image by tag must fail, not end in an error.
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: old-replicaset-by-tag
+  namespace: argocd-system
+  annotations:
+    test.homelab-selfuryon.github.io/expect: fail
+spec:
+  replicas: 0
+  selector:
+    matchLabels: { app: x }
+  template:
+    metadata:
+      labels: { app: x }
+    spec:
+      containers:
+        - name: x
+          image: ecr-public.aws.com/docker/library/redis:8.6.4-alpine

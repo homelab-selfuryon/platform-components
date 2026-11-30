@@ -35,9 +35,10 @@ _policy: "platform-images": {
 				expression: "json.unmarshal(r'\(#PlatformImagesRepositories)')"
 			}, {
 				// As in tenant-images-by-digest: an update that keeps the pod's images is not judged
-				// again, so pods started before a new list can still be patched by their operators.
+				// again, so pods started before a new list can still be patched by their operators (only
+				// on UPDATE: see tenant-images-by-digest).
 				name:       "imagesUnchanged"
-				expression: "oldObject != null && has(oldObject.spec) && \(_images) == \(_oldImages)"
+				expression: "request.?operation.orValue('') == 'UPDATE' && oldObject != null && \(_images) == \(_oldImages)"
 			}]
 			validations: [{
 				expression: "variables.imagesUnchanged || variables.containers.all(c, c.image in variables.exact || (c.image.matches('@sha256:[0-9a-f]{64}$') && variables.repositories.exists(r, c.image.startsWith(r + ':') || c.image.startsWith(r + '@'))))"
