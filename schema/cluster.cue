@@ -1,6 +1,9 @@
 package schema
 
-import "time"
+import (
+	"strings"
+	"time"
+)
 
 // Cluster-wide facts that components derive their configuration from.
 #Cluster: {
@@ -30,6 +33,16 @@ import "time"
 		// `helm template --api-versions` (group/version or group/version/Kind); what Capabilities
 		// checks in charts should see besides the built-in APIs.
 		apiVersions: [...string]
+	}
+
+	// Images Talos runs as pods (control plane, kubelet, CoreDNS), pinned by digest:
+	// clusters/<c>/talos/images.json, the same file gen.sh patches the machine config with. The
+	// admission policy platform-images allows them; the Kubernetes ones are at kubernetes.version.
+	systemImages: [string]: =~"@sha256:[0-9a-f]{64}$"
+	_systemImagesAtVersion: {
+		for k, v in systemImages if k != "KubeCoreDNSConfig" {
+			(k): true & strings.Contains(v, ":\(kubernetes.version)@")
+		}
 	}
 
 	network: {

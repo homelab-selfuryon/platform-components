@@ -13,6 +13,11 @@
 #             (default: .secrets/talos/<cluster>/local.yaml, used when it exists)
 #   ENCRYPT   1 adds patches/encryption.yaml (TPM-sealed LUKS2); only for a fresh install with
 #             Secure Boot on, Talos does not encrypt existing volumes
+#
+# images.json pins the images Talos runs as pods (control plane, kubelet, CoreDNS) by digest: one
+# patch per document kind. The platform reads the same file (cluster.cue: systemImages), so its
+# admission policy allows exactly these. A Kubernetes upgrade changes them here, then apply-config
+# (`talosctl upgrade-k8s` would set tags without digests).
 set -euo pipefail
 
 CLUSTER=alpha-01
@@ -36,6 +41,9 @@ fi
 if [[ -f $local_patch ]]; then
   extra+=(--config-patch "@$local_patch")
 fi
+while IFS= read -r patch; do
+  extra+=(--config-patch "$patch")
+done < <(jq -c 'to_entries[] | {apiVersion: "v1alpha1", kind: .key, image: .value}' "$here/images.json")
 
 talosctl gen config "$CLUSTER" "$ENDPOINT" \
   --with-secrets "$secrets" \

@@ -4,7 +4,8 @@ package alpha01
 
 import "github.com/homelab-selfuryon/platform-components/clusters:defaults"
 
-_pins: _ @embed(file="pins.json")
+_pins:        _ @embed(file="pins.json")
+_talosImages: _ @embed(file="talos/images.json")
 
 // Single-node Talos cluster. Talos machine config lives in ./talos (see talos/gen.sh).
 // The networks are private (IPv6 ULA, RFC 1918 LAN). The domain's records point at those private
@@ -14,6 +15,8 @@ cluster: defaults.#Platform & {
 		name:    "alpha-01"
 		channel: "stable"
 		domain:  "homelab.ys7.me"
+		// Talos' own images (talos/gen.sh patches the machine config with the same file).
+		systemImages: _talosImages
 		kubernetes: {
 			version: "v1.37.1"
 			apiVersions: [
