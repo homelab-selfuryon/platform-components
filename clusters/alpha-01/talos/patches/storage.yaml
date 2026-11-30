@@ -2,8 +2,10 @@ apiVersion: v1alpha1
 kind: UnattendedInstallConfig
 installer:
   # Vanilla (empty) schematic of the Image Factory: no extensions. Pin your own schematic ID if
-  # you need extensions, and keep the version in step with talosctl. Pinned by digest.
-  image: factory.talos.dev/metal-installer/376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba:v1.14.5@sha256:4104d57b40ade79b577a7a18224da505df4e1eb9c9bc1a74fe3afcc3e11b4ba7
+  # you need extensions, and keep the version in step with talosctl. Pinned by digest only: Talos
+  # pulls `tag@digest` but then looks it up by the whole string and fails ("not found in containerd
+  # store"). v1.14.7; `talosctl upgrade --drain=false --image <this>` (one node: nothing to drain to).
+  image: factory.talos.dev/metal-installer/376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba@sha256:c2ea1eb57a282dc4b147a4fca59efa43dc493f463c3f25f893aae2b56cf7aa81
 provisioning:
   # The install disk, matched by a stable symlink so a USB stick is never picked. The real ID is a
   # hardware serial: it comes from the git-ignored .secrets/talos/<cluster>/local.yaml (gen.sh).
