@@ -240,15 +240,15 @@
       "name": "secrets-store-csi-driver:csi-node-driver-registrar",
       "datasource": "docker",
       "package": "registry.k8s.io/sig-storage/csi-node-driver-registrar",
-      "version": "v2.16.0",
-      "digest": "sha256:ab482308a4921e28a6df09a16ab99a457e9af9641ff44fb1be1a690d07ce8b70"
+      "version": "v2.18.1",
+      "digest": "sha256:f847fb218cdf1d0f0fa79772ca6f46e11d25635eb49c06efb5dccd00b5245ef5"
     },
     {
       "name": "secrets-store-csi-driver:livenessprobe",
       "datasource": "docker",
       "package": "registry.k8s.io/sig-storage/livenessprobe",
-      "version": "v2.18.0",
-      "digest": "sha256:c4cc074199c045dd73ab85f28897e2a32f4d6f38ffdba4f3b13b8007ccbd3570"
+      "version": "v2.20.1",
+      "digest": "sha256:d06ac4f9242654f278d9c8a4e343b0516542bfc614218d469959c6428765e97f"
     },
     {
       "name": "openbao",
