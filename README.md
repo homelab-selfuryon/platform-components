@@ -10,33 +10,10 @@ CUE module `github.com/homelab-selfuryon/platform-components@v0`. Owner: the pla
 
 ## How it fits
 
-```mermaid
----
-config:
-  flowchart:
-    wrappingWidth: 260
----
-flowchart TB
-    subgraph inputs["Versions"]
-        direction LR
-        renovate(["Renovate<br/>chart versions"]) --> latest["registry/latest.json"]
-        latest -->|"cue cmd promote"| pins["clusters/&lt;c&gt;/pins.json"]
-    end
-
-    subgraph pr["Pull request here"]
-        direction LR
-        render["cue cmd render<br/>helm template"] --> checks["check: whitelists<br/>kubeconform · Kyverno"]
-        checks --> diff["object diff<br/>as PR comment"]
-    end
-
-    subgraph delivery["After merge to main"]
-        direction LR
-        release["release.yaml<br/>signed artifact<br/>per cluster"] -->|"PR: digest<br/>releases.json"| gitops[("gitops")]
-        gitops -->|"signed OCI"| flux["Flux<br/>verifies signatures,<br/>applies the sets"]
-    end
-
-    inputs --> pr --> delivery
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/homelab-selfuryon/meta/main/diagrams/platform-change-dark.png">
+  <img alt="Renovate bumps latest.json, promote copies versions into a cluster's pins.json; the PR renders, checks and shows an object diff; on main a signed cluster artifact is pushed and a PR to gitops releases.json opened for the platform to approve; after merge gitops publishes, Flux verifies and applies set by set, a Kustomization per component with its own ServiceAccount." src="https://raw.githubusercontent.com/homelab-selfuryon/meta/main/diagrams/platform-change-light.png">
+</picture>
 
 This repository holds _inputs_: component definitions and the version pins of each cluster. Where
 each cluster runs which artifact (the output lock) is `gitops`; rollback is a revert there. PR checks
@@ -84,13 +61,27 @@ bash scripts/kyverno-check.sh alpha-01        # the rendered policies over the r
 One signed artifact per cluster, a directory per set: `<set>/components/<name>/{kustomization.yaml,manifests.yaml}` plus
 `<set>/flux/kustomizations.yaml`, one Flux `Kustomization` per component, each with its own ServiceAccount.
 
-| Set        | Components (version)                                                                                                                                                                                                                                                                                                               |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `rbac`     | `rbac` (privileged): namespaces, ServiceAccounts `component-<name>`, Roles and ClusterRoles generated from the components' whitelists; ServiceAccount `argo-apps`                                                                                                                                                                  |
-| `system`   | `cilium` 1.20.4 (priv.), `flux-operator` 0.62.1 + Flux v2.10.0 (priv.), `kyverno` 3.9.2 (priv., HelmRelease), `gateway-api` (Gateway API + Envoy Gateway CRDs) 1.10.0, `cert-manager` v1.21.3, `internal-ca`                                                                                                                       |
-| `policy`   | `kyverno-policies`, `host-firewall`: right after `system`, before any platform component                                                                                                                                                                                                                                           |
-| `platform` | `local-path-provisioner` v0.0.37, `metrics-server` 3.14.0, `victoria-metrics` 0.51.0, `opencost` 2.5.34, `envoy-gateway` 1.10.0, `external-dns` 1.23.0, `cnpg` 0.29.1, `secrets-store-csi-driver` 1.6.2, `openbao` 0.30.7, `openbao-csi-provider` 0.30.7, `argocd` 10.15.0, `cluster-issuers`, `gateways`, `kyverno-policies-rbac` |
-| `tenants`  | `team-notes` (from `teams/catalog.json`)                                                                                                                                                                                                                                                                                           |
+| Set        | Components                                                                                                                                                                                                                                           |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rbac`     | `rbac` (privileged): namespaces, ServiceAccounts `component-<name>`, Roles and ClusterRoles generated from the components' whitelists; ServiceAccount `argo-apps`                                                                                    |
+| `system`   | `cilium` (priv.), `flux-operator` + Flux (priv.), `kyverno` (priv., HelmRelease), `gateway-api` (Gateway API + Envoy Gateway CRDs), `cert-manager`, `internal-ca`                                                                                    |
+| `policy`   | `kyverno-policies`, `host-firewall`: right after `system`, before any platform component                                                                                                                                                             |
+| `platform` | `local-path-provisioner`, `metrics-server`, `victoria-metrics`, `opencost`, `envoy-gateway`, `external-dns`, `cnpg`, `secrets-store-csi-driver`, `openbao`, `openbao-csi-provider`, `argocd`, `cluster-issuers`, `gateways`, `kyverno-policies-rbac` |
+| `tenants`  | `team-notes` (from `teams/catalog.json`)                                                                                                                                                                                                             |
+
+The versions it runs are in [`clusters/alpha-01/pins.json`](clusters/alpha-01/pins.json).
+
+## Versions: a lockfile per cluster
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/homelab-selfuryon/meta/main/diagrams/pins-dark.png">
+  <img alt="Renovate updates registry/latest.json and promote copies versions into clusters/<cluster>/pins.json: charts by digest or by the commit of a git tag, every image as <component>:<image> by digest; versions can be frozen, skipped or held per cluster, and Kyverno admits only the images of the render." src="https://raw.githubusercontent.com/homelab-selfuryon/meta/main/diagrams/pins-light.png">
+</picture>
+
+Renovate updates `registry/latest.json`; `cue cmd promote` (or the Promote workflow) copies
+versions into a cluster's `pins.json` as a pull request. Holds in `registry/holds.cue` (every
+cluster) and `clusters/<c>/holds.cue` (one cluster) keep a component where it is; there are no
+downgrades (roll back by editing `pins.json`) and a new major version only when named.
 
 Versions come from `registry/latest.json` through `clusters/alpha-01/pins.json`, every one pinned:
 OCI charts by digest (`1.2.3@sha256:...`, Helm verifies the content), charts without an OCI release
@@ -130,7 +121,7 @@ Flux controllers, Envoy proxies). `scripts/platform_images.py` fills in the list
 
 ## What the render guarantees
 
-- **Plain objects, no Helm in the cluster.** `helm template` runs in CI from typed CUE values
+- **Plain objects by default.** `helm template` runs in CI from typed CUE values
   (`--kube-version` and `--api-versions` from the cluster definition). Helm hooks: install hooks
   become ordinary objects, upgrade/delete/test hooks are dropped (`scripts/render_component.py`).
   `variant: "helmrelease"` is the listed exception for a chart whose hooks or `lookup` matter
@@ -147,6 +138,12 @@ Flux controllers, Envoy proxies). `scripts/platform_images.py` fills in the list
   ServiceAccount RBAC for exactly those kinds (and `escalate`/`bind` on exactly its ClusterRoles);
   the policy `component-whitelist` checks the names at admission (which RBAC `create` cannot
   restrict). Tenants have none.
+
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/homelab-selfuryon/meta/main/diagrams/whitelist-dark.png">
+    <img alt="OpenBao's whitelist in CUE (a ClusterRole, two ClusterRoleBindings, bind on system:auth-delegator) is enforced three times: by CI on the render, by the RBAC of the component's own Flux ServiceAccount, and by a generated Kyverno policy at admission." src="https://raw.githubusercontent.com/homelab-selfuryon/meta/main/diagrams/whitelist-light.png">
+  </picture>
+
 - **A Kustomization can only use its own ServiceAccount**: policy `kustomization-service-accounts`
   (and a HelmRelease: `helmrelease-service-accounts`).
   Core components (Cilium, Flux, Kyverno, the `rbac` set) are `privileged` with a written reason and
