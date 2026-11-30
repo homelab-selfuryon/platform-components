@@ -128,9 +128,11 @@ Then `cue cmd promote -t to=<cluster> -t components=x` writes it, with its image
 x: (app_x.#X & {#cluster: config, #ref: versions.x}).component
 ```
 
-Then add `"x"` to `#run` in `clusters/<c>/cluster.cue` of every cluster that should run it: a
-component runs only where a cluster lists it (Cilium, Flux and Kyverno excepted: every cluster
-runs them). A component it `dependsOn` must be in the same list, or the cluster fails to evaluate.
+Then give it a default in `#Platform.#run` (same file): `x: *false | bool` to run it only where a
+cluster turns it on (`#run: x: true` in `clusters/<c>/cluster.cue`), `*true | bool` to run it in
+every cluster that does not turn it off. Prefer `*false` for a new component: `*true` rolls it out
+everywhere on merge. Every component of `#available` needs a default (evaluation fails otherwise);
+a component it `dependsOn` must run in the same cluster. Cilium, Flux and Kyverno always run.
 
 Per-cluster values: `cluster: components: x: values: foo: "bar"` in `clusters/<c>/cluster.cue`.
 

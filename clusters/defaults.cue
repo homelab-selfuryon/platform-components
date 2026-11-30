@@ -34,11 +34,12 @@ import (
 // each component is built and the render. A cluster unifies #Platform with its config, pins and the
 // components it runs, then sets values of its own:
 //
-//   cluster: defaults.#Platform & {config: {...}, #pins: _pins, #run: ["cilium", ...]}
+//   cluster: defaults.#Platform & {config: {...}, #pins: _pins, #run: opencost: true}
 //   cluster: components: cilium: values: hubble: relay: enabled: false
 //
 // The policies, rbac and the teams' components are derived and always there; every other
-// component runs only where a cluster lists it in #run.
+// component runs where #run says so: a default here (*true: every cluster, *false: where a
+// cluster turns it on), a cluster sets only what differs.
 #Cluster: {
 	config: schema.#Cluster
 
@@ -84,10 +85,33 @@ import (
 	// nothing in `platform` (external-dns waiting for a token, say) can hold them back.
 	config: sets: ["rbac", "system", "policy", "platform", "tenants"]
 
-	// The platform components this cluster runs besides the foundation, by name (the keys of
-	// #available). A component's dependsOn must run too.
-	#run:       [...or([for n, _ in #available {n}])]
-	_runUnique: true & list.UniqueItems(#run)
+	// The platform components a cluster runs besides the foundation. The defaults are the fleet's:
+	// *true runs everywhere unless a cluster turns it off, *false only where a cluster turns it on.
+	// A cluster sets only what differs (`#run: opencost: true`); a name that is not here is an
+	// error (the definition is closed). A component's dependsOn must run too.
+	#run: {
+		"host-firewall":            *true | bool
+		"gateway-api":              *true | bool
+		"cert-manager":             *true | bool
+		"internal-ca":              *true | bool
+		"cluster-issuers":          *true | bool
+		"local-path-provisioner":   *true | bool
+		"metrics-server":           *true | bool
+		"envoy-gateway":            *true | bool
+		gateways:                   *true | bool
+		"external-dns":             *true | bool
+		cnpg:                       *true | bool
+		"secrets-store-csi-driver": *true | bool
+		openbao:                    *true | bool
+		"openbao-csi-provider":     *true | bool
+		argocd:                     *true | bool
+		// Observability: needs room (VictoriaMetrics keeps its data on the node).
+		"victoria-metrics": *false | bool
+		opencost:           *false | bool
+	}
+
+	// Every component that can be built has a default here.
+	_runDefaults: {for n, _ in #available {(n): true & #run[n] != _|_}}
 
 	components: {
 		// The foundation every cluster runs: the network (every component's network policy is a
@@ -100,8 +124,8 @@ import (
 		}).component
 		kyverno: (app_kyverno.#Kyverno & {#cluster: config, #ref: versions.kyverno}).component
 
-		// In the order of #available, not of #run: the render does not depend on how a cluster lists them.
-		for n, c in #available if list.Contains(#run, n) {(n): c}
+		// In the order of #available: the render does not depend on how #run is written.
+		for n, c in #available if #run[n] {(n): c}
 
 		// Derived from the others: the policies bind ServiceAccounts to the components, the rbac set
 		// creates them. A comprehension, so that they follow the platform components (their order is

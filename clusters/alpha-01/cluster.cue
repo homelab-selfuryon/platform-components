@@ -40,25 +40,9 @@ cluster: defaults.#Platform & {
 	}
 	#pins: _pins
 
-	// The platform components alpha-01 runs besides the foundation (Cilium, Flux, Kyverno); how
-	// each is built is in clusters/defaults.cue.
-	#run: [
-		"host-firewall",
-		"gateway-api",
-		"cert-manager",
-		"internal-ca",
-		"cluster-issuers",
-		"local-path-provisioner",
-		"metrics-server",
-		"victoria-metrics",
-		"opencost",
-		"envoy-gateway",
-		"gateways",
-		"external-dns",
-		"cnpg",
-		"secrets-store-csi-driver",
-		"openbao",
-		"openbao-csi-provider",
-		"argocd",
-	]
+	// Besides the defaults (clusters/defaults.cue, #run): metrics and cost reports.
+	#run: {
+		"victoria-metrics": true
+		opencost:           true
+	}
 }
