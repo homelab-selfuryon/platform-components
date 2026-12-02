@@ -79,7 +79,8 @@ Net: {
 	// Same namespace.
 	sameNamespaceIn:  {fromEndpoints: [{}]}
 	sameNamespaceOut: {toEndpoints: [{}]}
-	// Prometheus-style scrapers are not part of the platform yet: nothing allows metrics in.
+	// VictoriaMetrics scrapes only apps (platform-kit `metrics: true`) and named targets; a component
+	// that should be scraped adds an ingress rule from victoria-metrics-system itself.
 	world: {toEntities: ["world"]}
 	// DNS to kube-dns; part of every default-deny policy.
 	dns: {
