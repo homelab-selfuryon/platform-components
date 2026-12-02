@@ -16,9 +16,24 @@ _policy: "tenant-image-signatures": {
 				name: "release"
 				cosign: keyless: identities: [{issuer: #ctx.issuer, subjectRegExp: #ctx.wf.appRelease}]
 			}]
+			// app-release attests, with the same identity, that the image passed the vulnerability scan
+			// (no fixable critical) and how it was built (buildx provenance).
+			attestations: [{
+				name: "vuln"
+				intoto: type: "https://cosign.sigstore.dev/attestation/vuln/v1"
+			}, {
+				name: "provenance"
+				intoto: type: "https://slsa.dev/provenance/v0.2"
+			}]
 			validations: [{
 				expression: "\(_images).map(image, verifyImageSignatures(image, [attestors.release])).all(e, e > 0)"
 				message:    "Images in staging and prod must be signed by app-release.yaml of github-workflows."
+			}, {
+				expression: "\(_images).map(image, verifyAttestationSignatures(image, attestations.vuln, [attestors.release])).all(e, e > 0)"
+				message:    "Images in staging and prod must carry the vulnerability scan attestation of app-release.yaml."
+			}, {
+				expression: "\(_images).map(image, verifyAttestationSignatures(image, attestations.provenance, [attestors.release])).all(e, e > 0)"
+				message:    "Images in staging and prod must carry the build provenance attestation of app-release.yaml."
 			}]
 		}
 		"tenant-image-signatures-preview": spec: _ivp & {
