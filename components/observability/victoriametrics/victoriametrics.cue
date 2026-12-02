@@ -4,7 +4,7 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 
 // VictoriaMetrics single-node: the cluster's metrics store, scraping its targets itself (no
 // vmagent, no operator, no node-exporter). It scrapes the kubelets (node and cAdvisor metrics),
-// OpenCost and itself; OpenCost reads it through the Prometheus API. No UI and no Gateway route:
+// OpenCost, itself and the apps that declare `metrics: true` (platform-kit); OpenCost reads it through the Prometheus API. No UI and no Gateway route:
 // `kubectl port-forward` to 8428 (vmui at /vmui) until human access to web UIs is decided.
 #VictoriaMetrics: {
 	#cluster: schema.#Cluster
@@ -22,9 +22,29 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 		relabel_configs:   [{source_labels: ["__meta_kubernetes_node_name"], target_label: "node"}]
 	}
 
+	// Apps with `metrics: true`: platform-kit renders a container port named `metrics`
+	// (#Cluster.metricsPort) and lets only this namespace reach it. The labels of the target name the
+	// app; honor_labels stays off, so an app cannot pass for another one.
+	let _apps = {
+		job_name:              "apps"
+		kubernetes_sd_configs: [{role: "pod"}]
+		relabel_configs: [
+			{
+				source_labels: ["__meta_kubernetes_pod_label_app_kubernetes_io_managed_by", "__meta_kubernetes_pod_container_port_name"]
+				regex:         "platform-kit;metrics"
+				action:        "keep"
+			},
+			{source_labels: ["__meta_kubernetes_namespace"], target_label: "namespace"},
+			{source_labels: ["__meta_kubernetes_pod_name"], target_label: "pod"},
+			{source_labels: ["__meta_kubernetes_pod_label_app_kubernetes_io_name"], target_label: "app"},
+			{source_labels: ["__meta_kubernetes_pod_label_homelab_selfuryon_github_io_team"], target_label: "team"},
+			{source_labels: ["__meta_kubernetes_pod_label_homelab_selfuryon_github_io_env"], target_label: "env"},
+		]
+	}
+
 	component: schema.#Component & {
 		name:        "victoria-metrics"
-		description: "Metrics store (VictoriaMetrics single-node), scrapes the kubelets."
+		description: "Metrics store (VictoriaMetrics single-node), scrapes the kubelets and the apps."
 		namespace:   "victoria-metrics-system"
 		set:         "platform"
 
@@ -86,6 +106,7 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 							// OpenCost: its cost metrics and the kube-state-style metrics it emits (their
 							// namespace and pod labels are the objects', not the target's).
 							{job_name: "opencost", honor_labels: true, static_configs: [{targets: ["opencost.opencost-system.svc:9003"]}]},
+							_apps,
 						]
 					}
 				}
@@ -105,6 +126,15 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 				{
 					toEndpoints: [{matchLabels: {"k8s:io.kubernetes.pod.namespace": "opencost-system"}}]
 					toPorts:     [{ports: [{port: "9003", protocol: "TCP"}]}]
+				},
+				// The metrics port of apps (platform-kit #Cluster.metricsPort), in any namespace; their own
+				// policy admits this namespace on that port only.
+				{
+					toEndpoints: [{
+						matchLabels:      {"k8s:app.kubernetes.io/managed-by": "platform-kit"}
+						matchExpressions: [{key: "k8s:io.kubernetes.pod.namespace", operator: "Exists"}]
+					}]
+					toPorts: [{ports: [{port: "9090", protocol: "TCP"}]}]
 				},
 			]
 		}
