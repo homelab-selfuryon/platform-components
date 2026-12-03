@@ -47,5 +47,17 @@ class Images(unittest.TestCase):
             r.check_pinned([pod(f"x/init:1@{D}", "x/a:v1")], "c")
 
 
+
+class RevisionHistory(unittest.TestCase):
+    def test_limit(self):
+        docs = [
+            {"kind": "Deployment", "spec": {}},
+            {"kind": "Deployment", "spec": {"revisionHistoryLimit": 10}},
+            {"kind": "Deployment", "spec": {"revisionHistoryLimit": 1}},
+            {"kind": "StatefulSet", "spec": {}},
+        ]
+        out = r.limit_revision_history(docs)
+        self.assertEqual([d["spec"].get("revisionHistoryLimit") for d in out], [2, 2, 1, None])
+
 if __name__ == "__main__":
     unittest.main()
