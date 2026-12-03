@@ -47,6 +47,10 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 			crds: install: true
 			// Checking images calls registries and the Sigstore infrastructure; nothing else.
 			features: policyExceptions: enabled: false
+			// As every other Deployment of the platform (render_component.py): no pile of old ReplicaSets.
+			for c in ["admissionController", "backgroundController", "cleanupController", "reportsController"] {
+				(c): revisionHistoryLimit: 2
+			}
 
 			// An image missing here keeps the chart's tag, and the render fails on it (no digest).
 			for i in images {

@@ -123,6 +123,22 @@ def apply_hook_policy(docs, name):
     return kept
 
 
+REVISION_HISTORY_LIMIT = 2
+
+
+def limit_revision_history(docs):
+    """Old ReplicaSets are only kept for `kubectl rollout undo`, which a GitOps platform does not use
+    (a rollback is a commit). Charts default to 10: dozens of empty ReplicaSets with old images pile
+    up, and Kyverno's background scan reports each of them under platform-images. A lower value set
+    by the chart is kept."""
+    for d in docs:
+        if d.get("kind") == "Deployment" and isinstance(d.get("spec"), dict):
+            current = d["spec"].get("revisionHistoryLimit")
+            if current is None or current > REVISION_HISTORY_LIMIT:
+                d["spec"]["revisionHistoryLimit"] = REVISION_HISTORY_LIMIT
+    return docs
+
+
 def load(path):
     if not path.exists():
         return []
@@ -261,6 +277,8 @@ def main():
         published = patch(published, patches, workdir)
         if preview:
             preview = patch(preview, patches, workdir)
+
+    published = limit_revision_history(published)
 
     # Namespaced objects without a namespace would land in `default` when the Kustomization has
     # no targetNamespace: give them the component's namespace.

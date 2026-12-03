@@ -53,6 +53,12 @@ import (
 					kubernetes: {
 						envoyDeployment: {
 							replicas: 1
+							// The proxy Deployment is created by Envoy Gateway, not by the render: the same limit as every
+							// other Deployment of the platform (render_component.py).
+							patch: {
+								type: "StrategicMerge"
+								value: spec: revisionHistoryLimit: 2
+							}
 							pod: {
 								// The merged proxy carries no per-Gateway label: the label below is what
 								// app network policies select (see docs/gateways.md).
