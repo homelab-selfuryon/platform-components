@@ -305,7 +305,7 @@
       "datasource": "docker",
       "package": "ecr-public.aws.com/docker/library/redis",
       "version": "8.12.1-alpine",
-      "digest": "sha256:eb37f58646a901dc7727cf448cae36daaefaba79de33b5058dab79aa4c04aefb"
+      "digest": "sha256:80846d3f0992321e305a8926e28593ed55acd74020dd74385659fdd9c4eda319"
     },
     {
       "name": "cluster-issuers:pause",
