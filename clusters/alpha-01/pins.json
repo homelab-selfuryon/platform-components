@@ -1,7 +1,7 @@
 {
   "cilium": "1.20.5@sha256:873a782bf1064b08fbb05f64c4ed50fcb66d6f05f981f817bddd91f038b69935",
-  "flux-operator": "0.64.0@sha256:bfa2e5544943ae2430874f6cb3a25609c83e950207d34987b81b867a31503ca3",
-  "flux-operator:flux-operator": "v0.64.0@sha256:7f60122c5f07c51972ba86635783c5bcc6d450dea5d6f8291362efb1d81463e8",
+  "flux-operator": "0.64.1@sha256:97f91d64c480950d44ce40ea2fd66e90a6c03a45f879a9569590c2a39c16dc84",
+  "flux-operator:flux-operator": "v0.64.1@sha256:fbf840bbdfbb3224674eeb5d5d0634a552e62b86797ce60ec958d0abb630d5b8",
   "flux": "v2.10.1",
   "kyverno": "3.10.0@sha256:290ff54d4b7d015ce2ffe5be84b60e2db5a59d8c5dcea772a8f6e32475c2eba2",
   "kyverno:kyverno": "v1.20.0@sha256:9de49c5416ea536f00a205527197ac048abdf32c5a75d633cd9afff8928f359d",
