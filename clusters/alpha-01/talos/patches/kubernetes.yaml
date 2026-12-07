@@ -19,3 +19,12 @@ apiVersion: v1alpha1
 kind: DiscoveryServiceConfig
 name: default
 $patch: delete
+---
+# The kubelet asks the cluster CA for its serving certificate (a CSR for kubernetes.io/kubelet-serving)
+# instead of signing one itself, so metrics-server and VictoriaMetrics verify the kubelet API.
+# kubelet-csr-approver approves the request; it must run before this is applied, or the kubelet
+# serves without a certificate (logs, exec and metrics fail) until it does.
+apiVersion: v1alpha1
+kind: KubeletConfig
+config:
+  serverTLSBootstrap: true

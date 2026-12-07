@@ -27,6 +27,10 @@ import (
 	// Base domain of the platform: Gateway hostnames, external-dns records, certificates.
 	domain!: string
 
+	// Node names, an anchored regular expression: a kubelet serving certificate is approved only
+	// for a node whose name matches (kubelet-csr-approver).
+	nodeNamePattern!: =~"^\\^.+\\$$"
+
 	kubernetes: {
 		// `helm template --kube-version`
 		version!: =~"^v?[0-9]+\\.[0-9]+\\.[0-9]+$"
@@ -51,6 +55,9 @@ import (
 		serviceCIDRs!: [...string]
 		// Host interfaces Cilium attaches to.
 		devices!: [...string]
+		// The nodes' own addresses (Talos KubeNodeConfig nodeIP.validSubnets): a kubelet serving
+		// certificate may name only addresses inside them (kubelet-csr-approver).
+		nodeCIDRs!: [string, ...string]
 		// Sources allowed to reach the node itself (Talos API, kube-apiserver, DHCP, ICMP)
 		// through the Cilium host firewall; everything else from outside the cluster is dropped.
 		trustedCIDRs!: [...string]

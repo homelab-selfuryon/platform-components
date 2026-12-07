@@ -11,9 +11,9 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 	#ref:     schema.#Ref
 	let _ref = #ref
 
-	// Kubelet endpoints. TODO: Talos' kubelet serving certificates are self-signed until
-	// `rotate-server-certificates` and a CSR approver are in place (as for metrics-server); then
-	// verify them against the cluster CA.
+	// Kubelet endpoints. TODO: the kubelet serves a self-signed certificate until the Talos
+	// KubeletConfig patch (serverTLSBootstrap, approved by kubelet-csr-approver) is applied; then
+	// verify it against the cluster CA.
 	let _kubelet = {
 		scheme:                "https"
 		kubernetes_sd_configs: [{role: "node"}]
