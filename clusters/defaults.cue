@@ -14,6 +14,7 @@ import (
 	app_internalca "github.com/homelab-selfuryon/platform-components/components/security/internalca"
 	app_localpath "github.com/homelab-selfuryon/platform-components/components/storage/localpath"
 	app_cnpg "github.com/homelab-selfuryon/platform-components/components/storage/cnpg"
+	app_kubeletcsrapprover "github.com/homelab-selfuryon/platform-components/components/security/kubeletcsrapprover"
 	app_metricsserver "github.com/homelab-selfuryon/platform-components/components/observability/metricsserver"
 	app_victoriametrics "github.com/homelab-selfuryon/platform-components/components/observability/victoriametrics"
 	app_opencost "github.com/homelab-selfuryon/platform-components/components/observability/opencost"
@@ -96,6 +97,7 @@ import (
 		"internal-ca":              *true | bool
 		"cluster-issuers":          *true | bool
 		"local-path-provisioner":   *true | bool
+		"kubelet-csr-approver":     *true | bool
 		"metrics-server":           *true | bool
 		"envoy-gateway":            *true | bool
 		gateways:                   *true | bool
@@ -153,6 +155,7 @@ import (
 		"host-firewall": (app_hostfirewall.#HostFirewall & {#cluster: config}).component
 
 		"local-path-provisioner": (app_localpath.#LocalPath & {#cluster: config, #ref: versions["local-path-provisioner"]}).component
+		"kubelet-csr-approver":   (app_kubeletcsrapprover.#KubeletCSRApprover & {#cluster: config, #ref: versions["kubelet-csr-approver"]}).component
 		"metrics-server":         (app_metricsserver.#MetricsServer & {#cluster: config, #ref: versions["metrics-server"]}).component
 		"victoria-metrics":       (app_victoriametrics.#VictoriaMetrics & {#cluster: config, #ref: versions["victoria-metrics"]}).component
 		opencost:                 (app_opencost.#OpenCost & {#cluster: config, #ref: versions.opencost}).component

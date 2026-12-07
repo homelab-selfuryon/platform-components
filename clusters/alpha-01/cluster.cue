@@ -15,6 +15,8 @@ cluster: defaults.#Platform & {
 		name:    "alpha-01"
 		channel: "stable"
 		domain:  "homelab.ys7.me"
+		// The one node (talos/patches/network.yaml: HostnameConfig).
+		nodeNamePattern: "^alpha-01$"
 		// Talos' own images (talos/gen.sh patches the machine config with the same file).
 		systemImages: _talosImages
 		kubernetes: {
@@ -31,6 +33,8 @@ cluster: defaults.#Platform & {
 			podCIDRs:     ["fd00:10:244::/56", "10.244.0.0/16"]
 			serviceCIDRs: ["fd00:10:96::/112", "10.96.0.0/12"]
 			devices:      ["enp2s0"]
+			// The node's fixed ULA address and the LAN; must match talos/patches/node.yaml.
+			nodeCIDRs: ["fdc0:ff20:737b:8::181/128", "192.168.1.0/24"]
 			// Networks that may reach Talos API and kube-apiserver through the host firewall: the
 			// home ULA site prefix and the LAN.
 			trustedCIDRs: ["fdc0:ff20:737b::/48", "192.168.1.0/24"]

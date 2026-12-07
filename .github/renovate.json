@@ -73,6 +73,14 @@
       "groupName": "local-path-provisioner"
     },
     {
+      "description": "kubelet-csr-approver: the chart (if any) and its images (`kubelet-csr-approver:<image>` in latest.json) move together; the render fails if the chart asks for another image version.",
+      "matchPackageNames": [
+        "ghcr.io/postfinance/charts/kubelet-csr-approver",
+        "ghcr.io/postfinance/kubelet-csr-approver"
+      ],
+      "groupName": "kubelet-csr-approver"
+    },
+    {
       "description": "metrics-server: the chart (if any) and its images (`metrics-server:<image>` in latest.json) move together; the render fails if the chart asks for another image version.",
       "matchPackageNames": [
         "kubernetes-sigs/metrics-server",
