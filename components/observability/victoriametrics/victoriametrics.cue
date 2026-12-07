@@ -11,13 +11,13 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 	#ref:     schema.#Ref
 	let _ref = #ref
 
-	// Kubelet endpoints. TODO: the kubelet serves a self-signed certificate until the Talos
-	// KubeletConfig patch (serverTLSBootstrap, approved by kubelet-csr-approver) is applied; then
-	// verify it against the cluster CA.
+	// Kubelet endpoints. The kubelet's serving certificate comes from the cluster CA (Talos
+	// serverTLSBootstrap, approved by kubelet-csr-approver) and names the node addresses the node
+	// role discovers.
 	let _kubelet = {
 		scheme:                "https"
 		kubernetes_sd_configs: [{role: "node"}]
-		tls_config: insecure_skip_verify: true
+		tls_config: ca_file: "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
 		bearer_token_file: "/var/run/secrets/kubernetes.io/serviceaccount/token"
 		relabel_configs:   [{source_labels: ["__meta_kubernetes_node_name"], target_label: "node"}]
 	}

@@ -35,11 +35,10 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 			path: "charts/metrics-server"
 			tag:  "metrics-server-helm-chart-\(_ref.version)"
 		}
-		values: {
-			// TODO: the kubelet serves a self-signed certificate until the Talos KubeletConfig patch
-			// (serverTLSBootstrap, approved by kubelet-csr-approver) is applied; then drop this flag.
-			args: ["--kubelet-insecure-tls"]
-		}
+		// The kubelet's serving certificate comes from the cluster CA (Talos serverTLSBootstrap,
+		// approved by kubelet-csr-approver): metrics-server verifies it with the in-cluster CA, no
+		// --kubelet-insecure-tls.
+		values: {}
 
 		network: {
 			ingress: [
