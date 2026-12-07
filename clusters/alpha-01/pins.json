@@ -28,7 +28,7 @@
   "external-dns:external-dns": "v0.24.0@sha256:a80a146d2540fa138565e404f0625157271071a06093021f27ae19d8316d10f9",
   "cnpg": "0.29.2@sha256:3bfb3670ccb80c7f2e6bef3189c1599ad4b6d6f0a52fb745f986ac5b511d2fc0",
   "cnpg-operator": "1.30.2@sha256:f96f6be3d81ec93819b443c665c575c609342fca840df90d4d87dae314a5b913",
-  "postgresql": "19.0-system-trixie@sha256:1af62b4632729943943c9cbb1735ad9616b590c34e31c7cbf40a93078f2c2abd",
+  "postgresql": "19.0-system-trixie@sha256:d8fa1853a8fa8f124d1396b410ab1f94ba5d143dc631ce8b017e32122225e4b3",
   "secrets-store-csi-driver": "1.6.2@10cd116be04e012b283c0811618b182b20741e89",
   "secrets-store-csi-driver:driver": "v1.6.2@sha256:939ef17f3840e0902fe5d6d16574bdc2e70636994ca0107f52bb3b9bc67df081",
   "secrets-store-csi-driver:csi-node-driver-registrar": "v2.18.1@sha256:f847fb218cdf1d0f0fa79772ca6f46e11d25635eb49c06efb5dccd00b5245ef5",
