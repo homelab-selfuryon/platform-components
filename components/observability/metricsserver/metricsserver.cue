@@ -38,7 +38,22 @@ import "github.com/homelab-selfuryon/platform-components/schema"
 		// The kubelet's serving certificate comes from the cluster CA (Talos serverTLSBootstrap,
 		// approved by kubelet-csr-approver): metrics-server verifies it with the in-cluster CA, no
 		// --kubelet-insecure-tls.
-		values: {}
+		//
+		// The other way round, kube-apiserver verifies metrics-server: its serving certificate comes
+		// from the internal-ca ClusterIssuer (a cert-manager Certificate for the Service's names), and
+		// cainjector copies the CA (the Secret's ca.crt) into the APIService's caBundle. A renewed
+		// certificate keeps the same CA, so the caBundle does not change with it.
+		values: {
+			tls: {
+				type: "cert-manager"
+				certManager: {
+					addInjectorAnnotations: true
+					existingIssuer:         {enabled: true, kind: "ClusterIssuer", name: "internal-ca"}
+				}
+			}
+			apiService: insecureSkipTLSVerify: false
+		}
+		dependsOn: ["cert-manager", "internal-ca"]
 
 		network: {
 			ingress: [
