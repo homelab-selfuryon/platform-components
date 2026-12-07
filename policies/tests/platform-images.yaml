@@ -62,11 +62,12 @@ spec:
     - name: app
       image: ghcr.io/homelab-selfuryon/notes-api@sha256:6109e69376e0e295bcf5544d82cbd816ec58f0aa99109db497e38d381a6d3455
 ---
-# A controller (autogen): an old ReplicaSet with an image by tag must fail, not end in an error.
+# A controller (autogen): a Deployment with an image by tag must fail, not end in an error.
+# ReplicaSets are not autogen targets (policies/common.cue: _pods).
 apiVersion: apps/v1
-kind: ReplicaSet
+kind: Deployment
 metadata:
-  name: old-replicaset-by-tag
+  name: deployment-by-tag
   namespace: argocd-system
   annotations:
     test.homelab-selfuryon.github.io/expect: fail

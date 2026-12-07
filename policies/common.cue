@@ -26,6 +26,10 @@ _tenantNS: matchExpressions: [{key: _team, operator: "Exists"}]
 // Pods (CREATE/UPDATE), with every container of the pod in variables.containers.
 _pods: {
 	evaluation: background: enabled: true
+	// Controllers get the same rules (autogen), except ReplicaSets: a Deployment's are checked
+	// through it and its pods, and the old ones it keeps (revisionHistoryLimit) still name the images
+	// of an earlier render, so background scans would report them as failing.
+	autogen: podControllers: controllers: ["daemonsets", "deployments", "statefulsets", "jobs", "cronjobs"]
 	matchConstraints: resourceRules: [{
 		apiGroups:   [""]
 		apiVersions: ["v1"]
