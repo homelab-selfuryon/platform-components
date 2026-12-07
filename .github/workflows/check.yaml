@@ -2,7 +2,8 @@ name: Check
 
 # Pull requests: per cluster `cue cmd render` and `cue cmd check` (cluster-scoped whitelist),
 # kubeconform, the Kyverno policies over the render (scripts/kyverno-check.sh), the object diff against
-# the base branch as a PR comment, and the workflow lint. Everything runs through this repository's
+# the base branch as a PR comment, and the workflow lint. A pull request that changes
+# registry/latest.json also renders what the promotion to each cluster would bring. Everything runs through this repository's
 # devenv (`devenv shell -- ...`, the base profile: what CI needs). Nothing here is signed, so it is
 # this repository's own workflow. `final-check` is the single required status check of the branch ruleset.
 #
@@ -204,10 +205,35 @@ jobs:
             ## Object diff: `${{ matrix.cluster }}`
             ${{ steps.diff.outputs.comment-body }}
 
+      # A pull request that changes registry/latest.json (Renovate) renders the cluster above from
+      # its pins, which do not move yet: a chart that needs images latest.json does not have would
+      # pass here and fail only in the Promote PR. So, after everything above, apply the promotion
+      # this cluster would get (the same `cue cmd promote`, holds and all) and render and check
+      # again. Last, because it rewrites pins.json and out/ in the working tree.
+      - name: Render what promotion would bring
+        if: github.event_name == 'pull_request'
+        working-directory: head
+        run: |
+          set -euo pipefail
+          if cmp -s registry/latest.json ../base/registry/latest.json; then
+            echo "registry/latest.json unchanged"
+            exit 0
+          fi
+          devenv shell -- cue cmd promote -t "to=${CLUSTER}"
+          if git diff --quiet -- "clusters/${CLUSTER}/pins.json"; then
+            echo "nothing to promote to ${CLUSTER}"
+            exit 0
+          fi
+          devenv shell -- cue cmd render -t "cluster=${CLUSTER}"
+          devenv shell -- cue cmd check -t "cluster=${CLUSTER}"
+          devenv shell -- scripts/kyverno-check.sh "$CLUSTER"
+        env:
+          CLUSTER: ${{ matrix.cluster }}
+
   lint:
     permissions:
       contents: read
-    uses: homelab-selfuryon/github-workflows/.github/workflows/lint-workflows.yaml@a79ed6f0ee22f5d8334a9aadc63c3c5c7694ade7 # v1.2.1
+    uses: homelab-selfuryon/github-workflows/.github/workflows/lint-workflows.yaml@de8c9decb15d3dfa6a23ca41189093f78b12f7c3 # v1.3.0
 
   final-check:
     if: always()

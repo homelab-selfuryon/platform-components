@@ -47,6 +47,10 @@ _pods: {
 _ivp: {
 	validationActions: ["Deny"]
 	evaluation: background: enabled: false
+	// A new image costs a signature and two attestations from the registry and their checks against
+	// the transparency log; the default 10 s were not always enough (Argo retried the sync), 30 is
+	// the API server's maximum.
+	webhookConfiguration: timeoutSeconds: 20
 	matchConstraints: resourceRules: [{
 		apiGroups:   [""]
 		apiVersions: ["v1"]
