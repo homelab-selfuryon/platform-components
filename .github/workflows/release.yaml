@@ -120,11 +120,13 @@ jobs:
               --format json \
               "${CLUSTER}.tar.gz:application/vnd.oci.image.layer.v1.tar+gzip") > "$RUNNER_TEMP/push.json"
             digest=$(jq -r .digest "$RUNNER_TEMP/push.json")
-            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
-            cosign sign --yes "${repo}@${digest}"
             echo "pushed ${hash}"
           fi
-          jq -n --arg v "$hash" --arg d "$digest" '{version: $v, digest: $d}' > "$RUNNER_TEMP/release.json"
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          # Signed by this run even when the content exists: releases.json names this commit, and
+          # gitops verify requires it to be the source commit of a signature.
+          cosign sign --yes "${repo}@${digest}"
+          jq -n --arg v "$hash" --arg d "$digest" --arg a "$repo" '{version: $v, digest: $d, artifact: $a}' > "$RUNNER_TEMP/release.json"
         env:
           CLUSTER: ${{ matrix.cluster }}
 
@@ -147,10 +149,26 @@ jobs:
           set -euo pipefail
           file="gitops/clusters/${CLUSTER}/releases.json"
           [[ -f "$file" ]] || { echo "::error::cluster ${CLUSTER} is not registered in gitops"; exit 1; }
-          cp "$RUNNER_TEMP/release.json" "$file"
+          # The commit of the release this one replaces, if the file names it: the compare link and
+          # the list of changes start there.
+          previous=$(jq -r '.git.commit // empty' "$file")
+          [[ -z "$previous" || "$previous" =~ ^[0-9a-f]{40}$ ]] || previous=""
+          [[ "$previous" == "$GITHUB_SHA" ]] && previous=""
+          changes=""
+          [[ -n "$previous" ]] && changes="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/${previous}...${GITHUB_SHA}"
+          jq --arg repo "$GITHUB_REPOSITORY" --arg commit "$GITHUB_SHA" --arg changes "$changes" \
+            '. + {git: ({repo: $repo, commit: $commit} + (if $changes == "" then {} else {changes: $changes} end))}' \
+            "$RUNNER_TEMP/release.json" > "$file"
           echo "BODY_FILE=$RUNNER_TEMP/pr-body.md" >> "$GITHUB_ENV"
           {
             echo "Platform of \`${CLUSTER}\` built from ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}."
+            echo
+            echo "- artifact: \`$(jq -r '"\(.artifact):\(.version)@\(.digest)"' "$file")\`"
+            if [[ -n "$changes" ]]; then
+              echo "- changes since the current release: ${changes}"
+              gh api "repos/${GITHUB_REPOSITORY}/compare/${previous}...${GITHUB_SHA}" \
+                --jq '.commits | reverse | .[:50][] | "  - \(.commit.message | split("\n")[0]) (\(.sha[:7]))"'
+            fi
             echo
             echo '```json'
             cat "$file"
@@ -160,6 +178,7 @@ jobs:
           } > "$RUNNER_TEMP/pr-body.md"
         env:
           CLUSTER: ${{ matrix.cluster }}
+          GH_TOKEN: ${{ github.token }} # read this repository's commits for the list of changes
 
       - name: Open the PR
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
