@@ -164,8 +164,8 @@
       "name": "victoria-metrics",
       "datasource": "docker",
       "package": "ghcr.io/victoriametrics/helm-charts/victoria-metrics-single",
-      "version": "0.52.0",
-      "digest": "sha256:fc3bbb40d9e145203f45350103d90d2a776551dc8d37174c1060a4fceab901a2"
+      "version": "0.53.0",
+      "digest": "sha256:74fdea047ad5539901c445cab3a93759901a78951babc4b7cc7f575f621642ec"
     },
     {
       "name": "victoria-metrics:victoria-metrics",
