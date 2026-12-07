@@ -126,7 +126,7 @@ jobs:
           # Signed by this run even when the content exists: releases.json names this commit, and
           # gitops verify requires it to be the source commit of a signature.
           cosign sign --yes "${repo}@${digest}"
-          jq -n --arg v "$hash" --arg d "$digest" --arg a "$repo" '{version: $v, digest: $d, artifact: $a}' > "$RUNNER_TEMP/release.json"
+          jq -n --arg v "$hash" --arg d "$digest" --arg a "$repo" '{artifact: $a, version: $v, digest: $d}' > "$RUNNER_TEMP/release.json"
         env:
           CLUSTER: ${{ matrix.cluster }}
 
