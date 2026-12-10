@@ -192,8 +192,8 @@
       "name": "opencost",
       "datasource": "docker",
       "package": "ghcr.io/opencost/charts/opencost",
-      "version": "2.5.35",
-      "digest": "sha256:8e5c35ad452e39a47b181c9ec4bf8b2e09f0396e4daea78238678bd8853cb070"
+      "version": "2.5.36",
+      "digest": "sha256:6f5fc554957c99b7685b2b943bba3103b90d00bce82828d7530078b733de9042"
     },
     {
       "name": "envoy-gateway",
