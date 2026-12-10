@@ -37,7 +37,7 @@
   "openbao:openbao": "2.7.3@sha256:ba4b133eb9586630024e71a617e66f37f29cc3534cdd46a6233e098ceded8dc9",
   "openbao-csi-provider:openbao-csi-provider": "2.0.3@sha256:ad30d5f6223f30f62e8df6e444b84af5b05402a70c09712415dd1d7f139c027e",
   "openbao-csi-provider:openbao": "2.7.3@sha256:ba4b133eb9586630024e71a617e66f37f29cc3534cdd46a6233e098ceded8dc9",
-  "argocd": "10.20.6@sha256:9b703fb4e64a3839e0a0d93bbbfd22358440d9cd17def2cb6fb5fd8c17cd7407",
+  "argocd": "10.20.7@sha256:d70784037bf61fb1d2def6c6206a2ad3a42fb6259f33770e573b011a0488680a",
   "argocd:argocd": "v3.6.6@sha256:f9e5538c04b2939ba54b4b880af4eeefd5cd8a87b4c64c8eb7bafb2e7fa057dc",
   "argocd:redis": "8.12.2-alpine@sha256:1393c3a0ca1888254b6129002eec13320610ba7ca96932c8681d2ecf0cfd4740",
   "victoria-metrics": "0.53.0@sha256:74fdea047ad5539901c445cab3a93759901a78951babc4b7cc7f575f621642ec",
