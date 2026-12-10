@@ -304,8 +304,8 @@
       "name": "argocd",
       "datasource": "docker",
       "package": "ghcr.io/argoproj/argo-helm/argo-cd",
-      "version": "10.20.7",
-      "digest": "sha256:d70784037bf61fb1d2def6c6206a2ad3a42fb6259f33770e573b011a0488680a"
+      "version": "10.20.9",
+      "digest": "sha256:ed0bcac6875f023ba33bd9e1821d94a4fd1f1148c75a8141dedea44e691935e1"
     },
     {
       "name": "argocd:argocd",
