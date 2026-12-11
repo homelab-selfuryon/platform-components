@@ -11,7 +11,7 @@
   "kyverno:reports-controller": "v1.20.0@sha256:f54e3cc106fadb1a615d0ec11c42f741f51d3580a5f70dfbe7bd7ec58864ef03",
   "kyverno:kyverno-cli": "v1.20.0@sha256:bd2b8b7c9d550ecf04e0bacaf351adce2f82ce67fd3f291075edcee7f8ab4ab4",
   "kyverno:readiness-checker": "v1.20.0@sha256:6079a30d75fe7ba868a5a7e5dfa71ee92a3a8bae97adcea1c8cfb1009280ee6c",
-  "gateway-api": "1.10.0@sha256:494cc4b63dcb1c828e64a3af2b10e5519f6c11035eba98f331854eb0c04b9d74",
+  "gateway-api": "v1.10.1@sha256:731e9ac1052f7b7fd59b3a580344f2b805301f7a1ba152dedef0fb10902fff99",
   "cert-manager": "v1.21.3@sha256:e482675aec32862d323a9218293ff7de81192337998615e4378c56498473f240",
   "cert-manager:controller": "v1.21.3@sha256:9f4f96a33c7774cef24466fcd85031997531a03a8d117f151126baa8d1290dcc",
   "cert-manager:cainjector": "v1.21.3@sha256:083d0e906f8eb44e255fe4ff817ae54e49f9ed82e22f1011bb4e9e4f4b8a641f",
