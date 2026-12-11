@@ -87,8 +87,8 @@
       "name": "gateway-api",
       "datasource": "docker",
       "package": "docker.io/envoyproxy/gateway-crds-helm",
-      "version": "1.10.0",
-      "digest": "sha256:494cc4b63dcb1c828e64a3af2b10e5519f6c11035eba98f331854eb0c04b9d74"
+      "version": "v1.10.1",
+      "digest": "sha256:731e9ac1052f7b7fd59b3a580344f2b805301f7a1ba152dedef0fb10902fff99"
     },
     {
       "name": "cert-manager",
