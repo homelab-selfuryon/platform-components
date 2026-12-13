@@ -199,15 +199,15 @@
       "name": "envoy-gateway",
       "datasource": "docker",
       "package": "docker.io/envoyproxy/gateway-helm",
-      "version": "1.10.0",
-      "digest": "sha256:62fe8cca72a8770bb33900dd5c0990011ab98f2d6f4420c449ce44b1ca4eebe6"
+      "version": "1.10.1",
+      "digest": "sha256:6f8228d0f6828ae86956ac0654d64d5687b6cfc61af41dc163f69e42f1599058"
     },
     {
       "name": "envoy-gateway:gateway",
       "datasource": "docker",
       "package": "docker.io/envoyproxy/gateway",
-      "version": "v1.10.0",
-      "digest": "sha256:c2243d43518bed91d3ed8c2db849a4b7a14ac9b96eb019f2ab104bb1ca8572b1"
+      "version": "v1.10.1",
+      "digest": "sha256:2a44052a88f02ae07e693543b19f88a8b800e6487433b9ec63d3eefff05cf9fd"
     },
     {
       "name": "external-dns",
