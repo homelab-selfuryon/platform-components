@@ -91,7 +91,9 @@ jobs:
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
 
+      # A render takes 1-3 minutes and has hung until the job's timeout: fail early instead.
       - name: Render and check
+        timeout-minutes: 10
         run: |
           set -euo pipefail
           devenv shell -- cue cmd render -t "cluster=${CLUSTER}"
