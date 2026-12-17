@@ -129,15 +129,15 @@
       "name": "local-path-provisioner",
       "datasource": "github-tags",
       "package": "rancher/local-path-provisioner",
-      "version": "v0.0.38",
-      "digest": "d7a20f78bbe3a1a8e25cf47eb243c1ec95245849"
+      "version": "v0.0.39",
+      "digest": "21f7208e29e88c314e9bf29829860c44831bd57d"
     },
     {
       "name": "local-path-provisioner:local-path-provisioner",
       "datasource": "docker",
       "package": "docker.io/rancher/local-path-provisioner",
-      "version": "v0.0.38",
-      "digest": "sha256:fda898fc822433e0e6372c66eca1959c135d666a1677123782b6ce5364a2769c"
+      "version": "v0.0.39",
+      "digest": "sha256:1032cd465cdc5be1a30ac0516d19faa853effcb8affba6b5a3d9c71779dc54a7"
     },
     {
       "name": "local-path-provisioner:busybox",
