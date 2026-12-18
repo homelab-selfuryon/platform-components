@@ -276,15 +276,15 @@
       "name": "openbao",
       "datasource": "docker",
       "package": "ghcr.io/openbao/charts/openbao",
-      "version": "0.30.8",
-      "digest": "sha256:91ec229677b4b6bf14cbb45ddbb6a04dd15afd504459fca33f44646287269c66"
+      "version": "0.30.9",
+      "digest": "sha256:f8a78f055decfc97b53b7a1fa791ba7126b32024bc6b6ad252f5cb0ac72ba63e"
     },
     {
       "name": "openbao:openbao",
       "datasource": "docker",
       "package": "quay.io/openbao/openbao",
-      "version": "2.7.3",
-      "digest": "sha256:ba4b133eb9586630024e71a617e66f37f29cc3534cdd46a6233e098ceded8dc9"
+      "version": "2.7.4",
+      "digest": "sha256:6e7c059d654591ae0bc342e9d86d7f8e8c63ecc3353d1b7ea9087da302969908"
     },
     {
       "name": "openbao-csi-provider:openbao-csi-provider",
@@ -297,8 +297,8 @@
       "name": "openbao-csi-provider:openbao",
       "datasource": "docker",
       "package": "quay.io/openbao/openbao",
-      "version": "2.7.3",
-      "digest": "sha256:ba4b133eb9586630024e71a617e66f37f29cc3534cdd46a6233e098ceded8dc9"
+      "version": "2.7.4",
+      "digest": "sha256:6e7c059d654591ae0bc342e9d86d7f8e8c63ecc3353d1b7ea9087da302969908"
     },
     {
       "name": "argocd",
