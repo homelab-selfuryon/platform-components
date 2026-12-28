@@ -242,7 +242,7 @@
       "datasource": "docker",
       "package": "ghcr.io/cloudnative-pg/postgresql",
       "version": "19.0-system-trixie",
-      "digest": "sha256:9bcb0686d78d4e9cd31e704c30356364d705233284e88c30f219460edf2257bf"
+      "digest": "sha256:f8aaa109a07c3bc960eaca31cb91155ef99b8b343c985021463f8417dc780e84"
     },
     {
       "name": "secrets-store-csi-driver",
