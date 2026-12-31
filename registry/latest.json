@@ -178,15 +178,15 @@
       "name": "kubelet-csr-approver",
       "datasource": "docker",
       "package": "ghcr.io/postfinance/charts/kubelet-csr-approver",
-      "version": "1.2.16",
-      "digest": "sha256:0c12f1db0483dc850a623dd0eaf4875d9cfa2afaefb6c5d33341bcb4fd1b15ab"
+      "version": "1.3.0",
+      "digest": "sha256:3fbf24c2e641e8fc034f8a25dc1f92117c6d7e9156013e6659ee809ed9473072"
     },
     {
       "name": "kubelet-csr-approver:kubelet-csr-approver",
       "datasource": "docker",
       "package": "ghcr.io/postfinance/kubelet-csr-approver",
-      "version": "v1.2.16",
-      "digest": "sha256:3a09df2f9e1e628863fccbe5479e63b11bbc1f411c82134ee975778e1a25b5e6"
+      "version": "v1.3.0",
+      "digest": "sha256:5d517108fa781da3e2735da0e651582510bc65dbf3bbe2d02c78e848caf5b270"
     },
     {
       "name": "opencost",
