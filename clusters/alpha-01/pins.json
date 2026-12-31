@@ -44,6 +44,6 @@
   "victoria-metrics:victoria-metrics": "v1.158.0@sha256:ba4d76cc1259e3cd11333778b303a9ba3e0929c7d6331888596abb056b31e4af",
   "opencost": "2.5.37@sha256:f53194f61579cda52ce9288ea63dcf8dada1469f9bf982914a159b06fa548aa0",
   "cluster-issuers:pause": "3.10@sha256:ee6521f290b2168b6e0935a181d4cff9be1ac3f505666ef0e3c98fae8199917a",
-  "kubelet-csr-approver": "1.2.16@sha256:0c12f1db0483dc850a623dd0eaf4875d9cfa2afaefb6c5d33341bcb4fd1b15ab",
-  "kubelet-csr-approver:kubelet-csr-approver": "v1.2.16@sha256:3a09df2f9e1e628863fccbe5479e63b11bbc1f411c82134ee975778e1a25b5e6"
+  "kubelet-csr-approver": "1.3.0@sha256:3fbf24c2e641e8fc034f8a25dc1f92117c6d7e9156013e6659ee809ed9473072",
+  "kubelet-csr-approver:kubelet-csr-approver": "v1.3.0@sha256:5d517108fa781da3e2735da0e651582510bc65dbf3bbe2d02c78e848caf5b270"
 }
